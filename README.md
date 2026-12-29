@@ -19,6 +19,8 @@ Converted into a clean, standalone GitHub-ready repository with zero external pl
 - **Gypsy AI (1 interpretation/day) & offline guide** — Uses a 3-stage pipeline combining **deterministic SHA-256 seeded state/sampling** (daily lens), **Major Arcana domain rules & retrieval** (elements, journey arcs, reversal ratios, paired card dynamics), and **live AI synthesis** (`POST /api/gypsy-reading` powered by server-side `GEMINI_API_KEY`) to produce one coherent reading per day, with unlimited access to the **Offline guide**.
 - **Community board** — Seeded sample reflections plus local posting, likes, and deletion.
 
+- *ALSO GOOGLE LOGIN IS ONLY A PLACEHOLDER IT WILL NOT WORK
+
 ## Getting Started
 
 ```bash
