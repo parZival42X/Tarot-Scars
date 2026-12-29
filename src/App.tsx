@@ -12,6 +12,7 @@ import { JournalDetailPage } from "./pages/JournalDetailPage";
 import { LoreDetailPage } from "./pages/LoreDetailPage";
 import { LorePage } from "./pages/LorePage";
 import { MentorPage } from "./pages/MentorPage";
+import { PathwaysPage } from "./pages/PathwaysPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { ReadingPage } from "./pages/ReadingPage";
 import { YesNoPage } from "./pages/YesNoPage";
@@ -72,6 +73,7 @@ export default function App() {
     if (path === "/reading") return <ReadingPage navigate={navigate} />;
     if (path === "/yes-no") return <YesNoPage navigate={navigate} />;
     if (path === "/cards") return <CardsPage navigate={navigate} />;
+    if (path === "/pathways") return <PathwaysPage navigate={navigate} />;
     if (path === "/community") return <CommunityPage />;
     if (path === "/mentor") {
       return (

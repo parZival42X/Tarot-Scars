@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BookOpen, Home, Sparkles, User, Users } from "lucide-react";
+import { BookOpen, Compass, Home, Sparkles, User, Users } from "lucide-react";
 
 interface LayoutProps {
   currentPath: string;
@@ -11,6 +11,7 @@ const DESKTOP_NAV = [
   { to: "/", label: "Home" },
   { to: "/reading", label: "Reading" },
   { to: "/cards", label: "Cards" },
+  { to: "/pathways", label: "Pathways" },
   { to: "/community", label: "Community" },
   { to: "/profile", label: "Profile" },
 ];
@@ -19,6 +20,7 @@ const MOBILE_NAV = [
   { to: "/", label: "Home", icon: Home },
   { to: "/reading", label: "Reading", icon: Sparkles },
   { to: "/cards", label: "Cards", icon: BookOpen },
+  { to: "/pathways", label: "Pathways", icon: Compass },
   { to: "/community", label: "Community", icon: Users },
   { to: "/profile", label: "Profile", icon: User },
 ];
@@ -132,7 +134,7 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
 
       <nav
         aria-label="Mobile"
-        className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around border-t border-white/10 bg-[hsl(258_28%_8%/0.94)] px-2 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around border-t border-white/10 bg-[hsl(258_28%_8%/0.94)] px-1 backdrop-blur-xl md:hidden"
       >
         {MOBILE_NAV.map((item) => {
           const Icon = item.icon;
@@ -142,7 +144,7 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
               key={item.to}
               type="button"
               onClick={() => navigate(item.to)}
-              className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors ${
+              className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium transition-colors ${
                 active ? "text-primary" : "text-muted-foreground hover:text-foreground"
               }`}
             >

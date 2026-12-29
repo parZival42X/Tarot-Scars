@@ -9,6 +9,7 @@ Converted into a clean, standalone GitHub-ready repository with zero external pl
 - **Card of the day & practice streak** — Daily Major Arcana draw deterministic to the calendar date, daily ritual checklist, and 7-day streak tracker.
 - **Three classic deck traditions + rare deck** — Switch seamlessly between **Rider-Waite-Smith**, **Tarot de Marseille**, **Thoth**, and the rare **The Cards of Blasphemy** deck (inspired by the 22 Pathways of *Lord of the Mysteries*).
 - **The Cards of Blasphemy unlock system** — Original gothic card illustrations & pathway sigil plates; unlocked strictly one card per week (7 days of opening the app and completing a daily reading).
+- **Lord of the Mysteries Pathway & Sequence quiz** — Dedicated **Pathways** tab (`#/pathways`) featuring an 8-question acting-method quiz across all 22 Pathways and Sequence tiers (`Sequence 9`–`Sequence 4` matched tier, full ladder to `Sequence 0`), saved local result, and a browseable 22-pathway directory.
 - **Interactive spreads & reading journal** — Single Insight, Past · Present · Future, Situation · Action · Outcome, Five Card Cross, plus the unlockable **Bond Mirror** spread. Save questions, focus areas, and personal interpretations.
 - **Yes / No tarot** — Quick one-card binary divination pull returning a **Yes**, **No**, or **It depends** lean with context, toggleable between traditional meaning + orientation or orientation only.
 - **Card library** — Browse all 22 Major Arcana across traditions with upright cues, reversed meanings, and symbolic descriptions.
@@ -79,7 +80,7 @@ The app uses hash routing (`#/reading`, `#/cards`, etc.) and `import.meta.env.BA
 
 A pre-built, verified Android APK (`com.tarotscars.app`, API 23–35) is included directly in the repository:
 
-- **[Download `tarot-scars.apk`](./releases/tarot-scars.apk)** (~12 MB, debug-signed for sideloading)
+- **[Download `tarot-scars.apk`](./releases/tarot-scars.apk)** (v1.1, ~17 MB, debug-signed for sideloading)
 
 ### Automated GitHub Actions Builds
 
