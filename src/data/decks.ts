@@ -18,6 +18,13 @@ export const DECKS: DeckDefinition[] = [
     "name": "Thoth",
     "short": "Thoth",
     "blurb": "Crowley and Harris's esoteric deck, dense with astrology and alchemy."
+  },
+  {
+    "id": "blasphemy",
+    "name": "The Cards of Blasphemy",
+    "short": "Blasphemy",
+    "blurb": "A rare gothic deck inspired by the 22 Pathways of Lord of the Mysteries. Earned one card per week by opening the app and completing daily readings.",
+    "rareOnly": true
   }
 ];
 
@@ -52,6 +59,15 @@ export const DECK_INFO: Record<DeckId, DeckHistoryInfo> = {
       ["Painted", "1938 to 1943, published as a deck in 1969"],
       ["Suits", "Wands, Cups, Swords, Disks"],
       ["Numbering", "Adjustment is VIII, Lust is XI"],
+    ],
+  },
+  blasphemy: {
+    story: "Inspired by the 22 occult Pathways of Lord of the Mysteries, reimagined here with original Victorian gothic symbolism. Unlike the standard decks, Cards of Blasphemy never drop randomly—each card unlocks only after a full week (7 days) of opening Tarot Scars and completing a daily reading.",
+    facts: [
+      ["Rarity", "Rare deck (weekly dedication unlock)"],
+      ["Unlock rule", "7 qualified days per card (open app + daily reading)"],
+      ["Pathways", "22 Major Arcana inspired by Lord of the Mysteries"],
+      ["Artwork", "Original gothic illustrations & pathway sigil plates"],
     ],
   },
 };

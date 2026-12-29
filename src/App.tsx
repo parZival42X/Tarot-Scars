@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Layout } from "./components/Layout";
 import { SplashScreen } from "./components/SplashScreen";
+import { recordAppOpened } from "./lib/collection";
 import { CardsPage } from "./pages/CardsPage";
 import { CollectionPage } from "./pages/CollectionPage";
 import { CommunityPage } from "./pages/CommunityPage";
@@ -13,6 +14,7 @@ import { LorePage } from "./pages/LorePage";
 import { MentorPage } from "./pages/MentorPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { ReadingPage } from "./pages/ReadingPage";
+import { YesNoPage } from "./pages/YesNoPage";
 import type { DeckId } from "./types";
 
 interface ParsedRoute {
@@ -29,11 +31,20 @@ function parseHashRoute(): ParsedRoute {
 }
 
 function isDeckId(value: string): value is DeckId {
-  return value === "rws" || value === "marseille" || value === "thoth";
+  return (
+    value === "rws" ||
+    value === "marseille" ||
+    value === "thoth" ||
+    value === "blasphemy"
+  );
 }
 
 export default function App() {
   const [route, setRoute] = useState<ParsedRoute>(() => parseHashRoute());
+
+  useEffect(() => {
+    recordAppOpened();
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -59,6 +70,7 @@ export default function App() {
 
     if (path === "/") return <HomePage navigate={navigate} />;
     if (path === "/reading") return <ReadingPage navigate={navigate} />;
+    if (path === "/yes-no") return <YesNoPage navigate={navigate} />;
     if (path === "/cards") return <CardsPage navigate={navigate} />;
     if (path === "/community") return <CommunityPage />;
     if (path === "/mentor") {

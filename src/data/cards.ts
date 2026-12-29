@@ -1,4 +1,5 @@
 import type { CardDefinition, CardGlyph, CardVariant, DeckId, DrawnCard } from "../types";
+import { BLASPHEMY_BY_KEY } from "./blasphemy";
 
 export const MAJOR_ARCANA: CardDefinition[] = [
   {
@@ -555,6 +556,23 @@ export const MAJOR_ARCANA: CardDefinition[] = [
 
 export function getCardsForDeck(deckId: DeckId = "rws"): CardVariant[] {
   return MAJOR_ARCANA.map((card) => {
+    if (deckId === "blasphemy") {
+      const meta = BLASPHEMY_BY_KEY[card.key];
+      if (meta) {
+        return {
+          key: card.key,
+          glyph: meta.glyph,
+          tradition: "blasphemy",
+          name: meta.copy.name,
+          numeral: meta.numeral,
+          description: meta.copy.description,
+          upright: meta.copy.upright,
+          reversedMeaning: meta.copy.reversed,
+          pathway: meta.pathway,
+          image: meta.image,
+        };
+      }
+    }
     const tradition = card[deckId] || card.rws;
     return {
       key: card.key,

@@ -73,6 +73,13 @@ export function HomePage({ navigate }: HomePageProps) {
               </button>
               <button
                 type="button"
+                onClick={() => navigate("/yes-no")}
+                className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-5 py-3 text-sm text-primary transition-colors hover:bg-primary/10"
+              >
+                Yes / No pull
+              </button>
+              <button
+                type="button"
                 onClick={() => setRevealed((prev) => !prev)}
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm text-foreground transition-colors hover:bg-white/[0.06]"
               >

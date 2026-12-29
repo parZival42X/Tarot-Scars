@@ -1,4 +1,4 @@
-export type DeckId = "rws" | "marseille" | "thoth";
+export type DeckId = "rws" | "marseille" | "thoth" | "blasphemy";
 
 export type CardGlyph =
   | "sun"
@@ -19,6 +19,7 @@ export interface DeckDefinition {
   name: string;
   short: string;
   blurb: string;
+  rareOnly?: boolean;
 }
 
 export interface CardTraditionCopy {
@@ -35,6 +36,7 @@ export interface CardDefinition {
   rws: CardTraditionCopy;
   marseille: CardTraditionCopy;
   thoth: CardTraditionCopy;
+  blasphemy?: CardTraditionCopy;
 }
 
 export interface CardVariant {
@@ -46,6 +48,8 @@ export interface CardVariant {
   description: string;
   upright: string;
   reversedMeaning: string;
+  pathway?: string;
+  image?: string | null;
 }
 
 export interface DrawnCard extends CardVariant {
@@ -137,6 +141,8 @@ export interface CollectionState {
   lastLogin: string | null;
   readingDay: string | null;
   readingCards: number;
+  openedDays?: string[];
+  blasphemyReadingDays?: string[];
 }
 
 export interface CardReward {

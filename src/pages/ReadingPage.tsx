@@ -145,6 +145,15 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
                 savedReading?.focus ? ` · ${savedReading.focus}` : ""
               } · Saved privately to your journal.`}
         </p>
+        {stage === "setup" ? (
+          <button
+            type="button"
+            onClick={() => navigate("/yes-no")}
+            className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Looking for a quick binary answer? Try a Yes / No tarot pull
+          </button>
+        ) : null}
       </header>
 
       {stage === "setup" ? (

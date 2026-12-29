@@ -19,11 +19,14 @@ export const DEFAULT_COLLECTION: CollectionState = {
   lastLogin: null,
   readingDay: null,
   readingCards: 0,
+  openedDays: [],
+  blasphemyReadingDays: [],
 };
 
 export const BASE_READING_BOND_POINTS = 10;
 export const INTERVIEW_BONUS_POINTS = 20;
 export const DAILY_READING_CARD_CAP = 3;
+export const BLASPHEMY_DAYS_PER_CARD = 7;
 
 export interface BondLevelDefinition {
   level: number;
@@ -126,7 +129,140 @@ function awardCard(
   };
 }
 
+function syncBlasphemyUnlocks(state: CollectionState): {
+  next: CollectionState;
+  unlockedNow: string[];
+} {
+  const openedSet = new Set(state.openedDays || []);
+  const qualified = (state.blasphemyReadingDays || []).filter((day) =>
+    openedSet.has(day)
+  );
+  const uniqueQualifiedCount = new Set(qualified).size;
+  const deckCards = getCardsForDeck("blasphemy");
+  const targetUnlocked = Math.min(
+    deckCards.length,
+    Math.floor(uniqueQualifiedCount / BLASPHEMY_DAYS_PER_CARD)
+  );
+
+  const existing = state.cards.blasphemy || {};
+  const nextBlasphemy = { ...existing };
+  const unlockedNow: string[] = [];
+
+  for (let i = 0; i < targetUnlocked; i += 1) {
+    const key = deckCards[i].key;
+    if (!nextBlasphemy[key]) {
+      nextBlasphemy[key] = {
+        count: 1,
+        rare: true,
+        date: new Date().toISOString(),
+      };
+      unlockedNow.push(key);
+    }
+  }
+
+  return {
+    next:
+      unlockedNow.length > 0
+        ? {
+            ...state,
+            cards: {
+              ...state.cards,
+              blasphemy: nextBlasphemy,
+            },
+          }
+        : state,
+    unlockedNow,
+  };
+}
+
+export interface BlasphemyStatus {
+  openedToday: boolean;
+  readingToday: boolean;
+  qualifiedToday: boolean;
+  qualifiedTotal: number;
+  daysIntoCurrentCard: number;
+  daysRequiredPerCard: number;
+  unlockedCount: number;
+  totalCards: number;
+  nextCardName: string | null;
+  nextCardPathway: string | null;
+}
+
+export function getBlasphemyStatus(
+  state: CollectionState,
+  todayKey: string = dateKey(new Date())
+): BlasphemyStatus {
+  const opened = new Set(state.openedDays || []);
+  const read = new Set(state.blasphemyReadingDays || []);
+  const qualified = [...read].filter((day) => opened.has(day));
+  const deckCards = getCardsForDeck("blasphemy");
+  const ownedCount = Object.keys(state.cards.blasphemy || {}).length;
+  const unlockedByDays = Math.min(
+    deckCards.length,
+    Math.floor(qualified.length / BLASPHEMY_DAYS_PER_CARD)
+  );
+  const unlockedCount = Math.max(ownedCount, unlockedByDays);
+  const nextCard = unlockedCount < deckCards.length ? deckCards[unlockedCount] : null;
+
+  return {
+    openedToday: opened.has(todayKey),
+    readingToday: read.has(todayKey),
+    qualifiedToday: opened.has(todayKey) && read.has(todayKey),
+    qualifiedTotal: qualified.length,
+    daysIntoCurrentCard: nextCard
+      ? qualified.length % BLASPHEMY_DAYS_PER_CARD
+      : BLASPHEMY_DAYS_PER_CARD,
+    daysRequiredPerCard: BLASPHEMY_DAYS_PER_CARD,
+    unlockedCount,
+    totalCards: deckCards.length,
+    nextCardName: nextCard?.name || null,
+    nextCardPathway: nextCard?.pathway || null,
+  };
+}
+
+export function recordAppOpened(dayKey: string = dateKey(new Date())): void {
+  const state = getCollectionState();
+  const opened = state.openedDays || [];
+  if (opened.includes(dayKey)) return;
+  const updated: CollectionState = {
+    ...state,
+    openedDays: [...opened, dayKey].slice(-400),
+  };
+  const { next } = syncBlasphemyUnlocks(updated);
+  saveCollectionState(next);
+}
+
+export function recordBlasphemyDailyReading(
+  dayKey: string = dateKey(new Date())
+): CardReward | null {
+  const state = getCollectionState();
+  const opened = state.openedDays || [];
+  const read = state.blasphemyReadingDays || [];
+  const updated: CollectionState = {
+    ...state,
+    openedDays: opened.includes(dayKey) ? opened : [...opened, dayKey].slice(-400),
+    blasphemyReadingDays: read.includes(dayKey)
+      ? read
+      : [...read, dayKey].slice(-400),
+  };
+  const { next, unlockedNow } = syncBlasphemyUnlocks(updated);
+  saveCollectionState(next);
+
+  if (unlockedNow.length > 0) {
+    const key = unlockedNow[unlockedNow.length - 1];
+    return {
+      deckId: "blasphemy",
+      key,
+      rare: true,
+      isNew: true,
+      completed: getDeckProgress(next, "blasphemy").complete,
+    };
+  }
+  return null;
+}
+
 export function claimDailyCard(deckId: DeckId): CardReward | null {
+  if (deckId === "blasphemy") return null;
   const state = getCollectionState();
   const today = dateKey(new Date());
   if (state.lastLogin === today) return null;
@@ -162,7 +298,7 @@ export function recordReadingReward(
   const earnedToday = state.readingDay === today ? state.readingCards : 0;
   let cardReward: CardReward | null = null;
 
-  if (earnedToday < DAILY_READING_CARD_CAP && drawnKeys.length > 0) {
+  if (deckId !== "blasphemy" && earnedToday < DAILY_READING_CARD_CAP && drawnKeys.length > 0) {
     const newKeys = drawnKeys.filter((k) => !state.cards[deckId]?.[k]);
     const pick = pickRandom(newKeys.length > 0 ? newKeys : drawnKeys);
     const result = awardCard(state, deckId, pick);
@@ -194,6 +330,12 @@ export function recordReadingReward(
   }
 
   saveCollectionState(state);
+
+  const blasphemyReward = recordBlasphemyDailyReading(today);
+  if (!cardReward && blasphemyReward) {
+    cardReward = blasphemyReward;
+  }
+
   return {
     card: cardReward,
     points,

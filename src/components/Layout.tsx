@@ -88,6 +88,16 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
         <p>Tarot Scars — Local-first tarot journal and deck archive.</p>
         <div className="flex items-center gap-6">
           <a
+            href="#/yes-no"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/yes-no");
+            }}
+            className="whitespace-nowrap transition-colors hover:text-foreground"
+          >
+            Yes / No
+          </a>
+          <a
             href="#/mentor"
             onClick={(e) => {
               e.preventDefault();

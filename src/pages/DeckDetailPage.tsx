@@ -6,6 +6,7 @@ import { DECK_INFO, DECKS } from "../data/decks";
 import {
   BOND_LEVELS,
   bondWithDeck,
+  getBlasphemyStatus,
   getBondLevel,
   getDeckProgress,
   rechargeDeck,
@@ -21,11 +22,13 @@ interface DeckDetailPageProps {
 }
 
 export function DeckDetailPage({ deckId, navigate }: DeckDetailPageProps) {
-  const { state, ready } = useCollection();
+  const { state, today, ready } = useCollection();
   const [confirmUnbond, setConfirmUnbond] = useState(false);
 
   const deck = DECKS.find((d) => d.id === deckId) || DECKS[0];
   const info = DECK_INFO[deck.id];
+  const isBlasphemy = deck.id === "blasphemy";
+  const blasphemy = getBlasphemyStatus(state, today || undefined);
   const cards = getCardsForDeck(deck.id);
   const ownedMap = state.cards[deck.id] || {};
   const progress = getDeckProgress(state, deck.id);
@@ -60,6 +63,60 @@ export function DeckDetailPage({ deckId, navigate }: DeckDetailPageProps) {
           {progress.rare > 0 ? ` · ${progress.rare} rare` : ""}
         </p>
       </header>
+
+      {isBlasphemy ? (
+        <section className="panel space-y-4 border-[#b88b4a]/45 p-6">
+          <div className="space-y-1">
+            <p className="eyebrow">Rare deck condition</p>
+            <h2 className="font-display text-2xl text-foreground">
+              {blasphemy.nextCardName
+                ? `Next unlock: ${blasphemy.nextCardName}`
+                : "All 22 cards unlocked"}
+            </h2>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Open Tarot Scars and complete at least one daily reading (a full spread or Yes / No pull) for 7 days per card. Progress carries forward across days without resetting.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap justify-between gap-2 text-xs tabular-nums text-muted-foreground">
+              <span>
+                {blasphemy.daysIntoCurrentCard} of {blasphemy.daysRequiredPerCard} qualified days toward current card
+              </span>
+              <span>{blasphemy.qualifiedTotal} total qualified days</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-[#c99b52]"
+                style={{
+                  width: `${
+                    (blasphemy.daysIntoCurrentCard /
+                      blasphemy.daysRequiredPerCard) *
+                    100
+                  }%`,
+                }}
+              />
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              {blasphemy.openedToday ? (
+                <Check className="h-3.5 w-3.5 text-primary" strokeWidth={2.2} />
+              ) : (
+                <Lock className="h-3.5 w-3.5" strokeWidth={1.7} />
+              )}
+              Opened app today: {blasphemy.openedToday ? "Yes" : "Pending"}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              {blasphemy.readingToday ? (
+                <Check className="h-3.5 w-3.5 text-primary" strokeWidth={2.2} />
+              ) : (
+                <Lock className="h-3.5 w-3.5" strokeWidth={1.7} />
+              )}
+              Daily reading today: {blasphemy.readingToday ? "Done" : "Pending"}
+            </span>
+          </div>
+        </section>
+      ) : null}
 
       <section className="panel space-y-5 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -206,9 +263,10 @@ export function DeckDetailPage({ deckId, navigate }: DeckDetailPageProps) {
         </div>
 
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {cards.map((card) => {
+          {cards.map((card, index) => {
             const record = ownedMap[card.key];
             const isBondedCard = bondedCardKey === card.key;
+            const daysNeeded = (index + 1) * 7;
             return (
               <li key={card.key} className="space-y-2">
                 {record ? (
@@ -228,9 +286,14 @@ export function DeckDetailPage({ deckId, navigate }: DeckDetailPageProps) {
                     <TarotCard card={card} gilded={record.rare} size="full" />
                   </button>
                 ) : (
-                  <div className="flex aspect-[2/3] w-full flex-col items-center justify-center gap-2 rounded-[22px] border border-dashed border-white/15 bg-white/[0.02] text-muted-foreground">
+                  <div className="flex aspect-[2/3] w-full flex-col items-center justify-center gap-2 rounded-[22px] border border-dashed border-white/15 bg-white/[0.02] px-2 text-center text-muted-foreground">
                     <Lock className="h-4 w-4" strokeWidth={1.6} />
                     <span className="text-[11px]">{card.numeral}</span>
+                    {isBlasphemy ? (
+                      <span className="text-[10px] tabular-nums text-muted-foreground/80">
+                        Week {index + 1} · {daysNeeded} days
+                      </span>
+                    ) : null}
                   </div>
                 )}
                 <div>
@@ -243,12 +306,16 @@ export function DeckDetailPage({ deckId, navigate }: DeckDetailPageProps) {
                   </p>
                   {record ? (
                     <p className="text-[11px] tabular-nums text-muted-foreground">
-                      ×{record.count}
+                      {card.pathway ? `${card.pathway} · ` : ""}×{record.count}
                       {record.rare ? " · Rare" : ""}
                       {isBondedCard ? " · Signifier" : ""}
                     </p>
                   ) : (
-                    <p className="text-[11px] text-muted-foreground/70">Uncollected</p>
+                    <p className="text-[11px] text-muted-foreground/70">
+                      {isBlasphemy && card.pathway
+                        ? `${card.pathway} · Week ${index + 1}`
+                        : "Uncollected"}
+                    </p>
                   )}
                 </div>
               </li>

@@ -67,6 +67,18 @@ export const BOND_MIRROR_SPREAD: SpreadDefinition = {
   ],
 };
 
+export const YES_NO_SPREAD: SpreadDefinition = {
+  id: "yes-no",
+  name: "Yes / No tarot",
+  tagline: "One card for a Yes, No, or It depends lean with context.",
+  count: 1,
+  positions: [{ title: "The lean", prompt: "What this card suggests" }],
+};
+
 export function getSpreadById(spreadId: string): SpreadDefinition {
-  return [...CORE_SPREADS, BOND_MIRROR_SPREAD].find((s) => s.id === spreadId) || CORE_SPREADS[0];
+  return (
+    [...CORE_SPREADS, BOND_MIRROR_SPREAD, YES_NO_SPREAD].find(
+      (s) => s.id === spreadId
+    ) || CORE_SPREADS[0]
+  );
 }

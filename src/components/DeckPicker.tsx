@@ -15,7 +15,7 @@ export function DeckPicker({ value, onChange, showBlurb = true }: DeckPickerProp
       <div
         role="group"
         aria-label="Choose tarot deck tradition"
-        className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1"
+        className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1"
       >
         {DECKS.map((deck) => {
           const active = deck.id === value;

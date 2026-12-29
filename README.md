@@ -7,8 +7,10 @@ Converted into a clean, standalone GitHub-ready repository with zero external pl
 ## Features
 
 - **Card of the day & practice streak** — Daily Major Arcana draw deterministic to the calendar date, daily ritual checklist, and 7-day streak tracker.
-- **Three classic deck traditions** — Switch seamlessly between **Rider-Waite-Smith**, **Tarot de Marseille**, and **Thoth** (22 Major Arcana × 3 traditions = 66 card variants).
+- **Three classic deck traditions + rare deck** — Switch seamlessly between **Rider-Waite-Smith**, **Tarot de Marseille**, **Thoth**, and the rare **The Cards of Blasphemy** deck (inspired by the 22 Pathways of *Lord of the Mysteries*).
+- **The Cards of Blasphemy unlock system** — Original gothic card illustrations & pathway sigil plates; unlocked strictly one card per week (7 days of opening the app and completing a daily reading).
 - **Interactive spreads & reading journal** — Single Insight, Past · Present · Future, Situation · Action · Outcome, Five Card Cross, plus the unlockable **Bond Mirror** spread. Save questions, focus areas, and personal interpretations.
+- **Yes / No tarot** — Quick one-card binary divination pull returning a **Yes**, **No**, or **It depends** lean with context, toggleable between traditional meaning + orientation or orientation only.
 - **Card library** — Browse all 22 Major Arcana across traditions with upright cues, reversed meanings, and symbolic descriptions.
 - **Collection, deck bonding & interviews** — Claim a daily card, collect rare gilded copies, bond with a deck to unlock energy recharging, rare-card luck, golden card backs, and a 6-question interactive deck interview.
 - **Lore archive** — Unlock 66 card lore essays and bundled public-domain artwork as you collect cards.

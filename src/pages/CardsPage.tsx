@@ -49,7 +49,8 @@ export function CardsPage({ navigate }: CardsPageProps) {
                     {card.name}
                   </span>
                   <span className="block text-xs tabular-nums text-muted-foreground">
-                    {card.numeral} · {card.upright}
+                    {card.numeral}
+                    {card.pathway ? ` · ${card.pathway}` : ""} · {card.upright}
                   </span>
                 </span>
                 <ChevronDown

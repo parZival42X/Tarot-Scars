@@ -1,4 +1,5 @@
 import type { LoreCategory, LoreEntry } from "../types";
+import { BLASPHEMY_CARDS } from "./blasphemy";
 
 export const LORE_CATEGORIES: Array<"All" | LoreCategory> = [
   "All",
@@ -603,5 +604,16 @@ export const LORE_ENTRIES: LoreEntry[] = [
     "lore_description": "A dancer moves with a great serpent inside a ring of stars. The four creatures look out from the corners.\n\nThe card belongs to Saturn and to the element of earth. As the last trump it answers the first: the Fool's empty air has become a complete universe, ready to begin again.",
     "deck": "thoth",
     "card_key": "world"
-  }
+  },
+  ...BLASPHEMY_CARDS.map(
+    (card): LoreEntry => ({
+      id: `blasphemy-${card.key}`,
+      title: card.copy.name,
+      real_image: card.image,
+      category: card.category,
+      lore_description: `${card.pathway}\n\n${card.lore}`,
+      deck: "blasphemy",
+      card_key: card.key,
+    })
+  ),
 ] as LoreEntry[];
