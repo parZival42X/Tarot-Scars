@@ -23,7 +23,13 @@ import {
   useCollection,
   type ReadingRewardResult,
 } from "../lib/collection";
-import { requestGypsySpreadReading } from "../lib/gypsyAi";
+import {
+  checkGypsyDailyStatus,
+  getLocalDailyGypsyReading,
+  GypsyDailyLimitError,
+  requestGypsySpreadReading,
+  type DailyGypsyReading,
+} from "../lib/gypsyAi";
 import { useLocalStorage } from "../lib/storage";
 import type { DeckId, DrawnCard, SavedReading } from "../types";
 
@@ -48,7 +54,9 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
   const [savedReading, setSavedReading] = useState<SavedReading | null>(null);
   const [reward, setReward] = useState<ReadingRewardResult | null>(null);
   const [gypsyLoading, setGypsyLoading] = useState(false);
-  const [gypsyReply, setGypsyReply] = useState<string | null>(null);
+  const [dailyGypsy, setDailyGypsy] = useState<DailyGypsyReading | null>(() =>
+    getLocalDailyGypsyReading()
+  );
   const [gypsyError, setGypsyError] = useState<string | null>(null);
 
   const bondLevel = getBondLevel(collectionState, deckId);
@@ -70,35 +78,43 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
     setPicked([]);
     setSavedReading(null);
     setReward(null);
-    setGypsyReply(null);
     setGypsyError(null);
+    void checkGypsyDailyStatus().then((existing) => {
+      if (existing) setDailyGypsy(existing);
+    });
     setStage("draw");
   }
 
   async function handleGypsyReading() {
-    if (!savedReading || picked.length === 0 || gypsyLoading) return;
+    if (!savedReading || picked.length === 0 || gypsyLoading || dailyGypsy) return;
     setGypsyLoading(true);
     setGypsyError(null);
     try {
-      const reply = await requestGypsySpreadReading({
+      const record = await requestGypsySpreadReading({
         deckName: activeDeckName,
         spreadName: activeSpread.name,
         question: savedReading.question || undefined,
         focus: savedReading.focus || undefined,
         cards: picked.map((c) => ({
+          key: c.key,
           name: c.name,
           position: c.position,
           reversed: c.reversed,
           meaning: c.reversed ? c.reversedMeaning : c.upright,
         })),
       });
-      setGypsyReply(reply);
+      setDailyGypsy(record);
     } catch (error) {
-      setGypsyError(
-        error instanceof Error
-          ? error.message
-          : "Gypsy AI could not complete this reading right now."
-      );
+      if (error instanceof GypsyDailyLimitError) {
+        if (error.reading) setDailyGypsy(error.reading);
+        setGypsyError(error.message);
+      } else {
+        setGypsyError(
+          error instanceof Error
+            ? error.message
+            : "Gypsy AI could not complete this reading right now."
+        );
+      }
     } finally {
       setGypsyLoading(false);
     }
@@ -415,41 +431,77 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
           <section className="panel space-y-4 border-primary/35 p-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="space-y-1">
-                <p className="eyebrow">AI reading</p>
+                <p className="eyebrow tabular-nums">
+                  {dailyGypsy
+                    ? "Daily AI reading · 1 of 1 used today"
+                    : "Daily AI reading · 1 available today"}
+                </p>
                 <h2 className="font-display text-2xl text-foreground">
                   Gypsy AI interpretation
                 </h2>
                 <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
-                  Weave every drawn card, position, and orientation into one cohesive reading for your question.
+                  {dailyGypsy
+                    ? "Your single daily Gypsy AI interpretation has been woven and saved. Return tomorrow for a fresh reading, or continue exploring with the offline guide."
+                    : "Combines a seeded daily lens, traditional card pairings and domain rules, and live interpretation into one coherent reading."}
                 </p>
               </div>
-              <button
-                type="button"
-                disabled={gypsyLoading}
-                onClick={() => void handleGypsyReading()}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                {gypsyLoading ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2} />
-                    Reading the cards...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
-                    {gypsyReply ? "Read again" : "Read with Gypsy AI"}
-                  </>
-                )}
-              </button>
+              {dailyGypsy ? (
+                <button
+                  type="button"
+                  onClick={() => navigate("/mentor")}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-primary/40 px-5 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                >
+                  Open offline guide
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={gypsyLoading}
+                  onClick={() => void handleGypsyReading()}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                >
+                  {gypsyLoading ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2} />
+                      Weaving reading...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
+                      Claim daily reading
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
             {gypsyError ? (
               <p className="text-xs leading-relaxed text-accent">{gypsyError}</p>
             ) : null}
 
-            {gypsyReply ? (
-              <div className="whitespace-pre-line rounded-2xl border border-primary/20 bg-white/[0.03] p-5 text-sm leading-relaxed text-foreground">
-                {gypsyReply}
+            {dailyGypsy ? (
+              <div className="space-y-4 rounded-2xl border border-primary/20 bg-white/[0.03] p-5">
+                <p className="text-xs text-primary">
+                  {dailyGypsy.pipeline.toneLens} lens ·{" "}
+                  {dailyGypsy.pipeline.dominantElement} ·{" "}
+                  {dailyGypsy.pipeline.stageSummary} ·{" "}
+                  {dailyGypsy.pipeline.reversalPattern}
+                </p>
+                <div className="whitespace-pre-line text-sm leading-relaxed text-foreground">
+                  {dailyGypsy.reply}
+                </div>
+                {dailyGypsy.pipeline.matchedRules.length > 0 ? (
+                  <div className="space-y-1.5 border-t border-white/[0.08] pt-3">
+                    <p className="text-[11px] font-medium text-muted-foreground">
+                      Domain notes that shaped this reading
+                    </p>
+                    <ul className="space-y-1 text-xs leading-relaxed text-muted-foreground">
+                      {dailyGypsy.pipeline.matchedRules.map((rule) => (
+                        <li key={rule}>· {rule}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </section>

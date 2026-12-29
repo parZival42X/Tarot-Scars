@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Layout } from "./components/Layout";
+import {
+  PATHWAYS_GIF_SRC,
+  PathwaysTransition,
+} from "./components/PathwaysTransition";
 import { SplashScreen } from "./components/SplashScreen";
 import { AuthProvider } from "./lib/AuthContext";
 import { recordAppOpened } from "./lib/collection";
@@ -44,9 +48,20 @@ function isDeckId(value: string): value is DeckId {
 
 export default function App() {
   const [route, setRoute] = useState<ParsedRoute>(() => parseHashRoute());
+  const [pathwaysActivation, setPathwaysActivation] = useState<number | null>(
+    null
+  );
+  const activationSeqRef = useRef(0);
 
   useEffect(() => {
     recordAppOpened();
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const preload = new Image();
+      preload.src = PATHWAYS_GIF_SRC;
+    }
   }, []);
 
   useEffect(() => {
@@ -58,8 +73,17 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
+  const closePathwaysTransition = useCallback(() => {
+    setPathwaysActivation(null);
+  }, []);
+
   const navigate = useCallback((to: string) => {
     const target = to.startsWith("/") ? to : `/${to}`;
+    const [targetPath] = target.split("?");
+    if (targetPath === "/pathways" || targetPath === "/pathways/") {
+      activationSeqRef.current += 1;
+      setPathwaysActivation(activationSeqRef.current);
+    }
     if (window.location.hash === `#${target}`) {
       setRoute(parseHashRoute());
       window.scrollTo({ top: 0 });
@@ -141,6 +165,13 @@ export default function App() {
     <ErrorBoundary>
       <AuthProvider>
         <SplashScreen />
+        {pathwaysActivation !== null ? (
+          <PathwaysTransition
+            key={pathwaysActivation}
+            activationId={pathwaysActivation}
+            onComplete={closePathwaysTransition}
+          />
+        ) : null}
         <Layout currentPath={route.path} navigate={navigate}>
           {renderPage()}
         </Layout>

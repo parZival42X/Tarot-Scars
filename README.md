@@ -16,7 +16,7 @@ Converted into a clean, standalone GitHub-ready repository with zero external pl
 - **Optional account sign-in & card gains history** — Continue offline in `localStorage`, or sign in with Google in **Profile** (`#/profile`) to back up and merge your collection, rare copies, deck bonds, weekly Blasphemy progress, and a chronological log of previous card gains via Firebase Firestore.
 - **Collection, deck bonding & interviews** — Claim a daily card, collect rare gilded copies, bond with a deck to unlock energy recharging, rare-card luck, golden card backs, and a 6-question interactive deck interview.
 - **Lore archive** — Unlock 66 card lore essays and bundled public-domain artwork as you collect cards.
-- **Gypsy AI & offline card guide** — Get woven, cohesive spread interpretations and multi-turn tarot readings via **Gypsy AI** (`POST /api/gypsy-reading` powered by a server-side `GEMINI_API_KEY` using `@google/genai`), or switch anytime to the instant **Offline guide** powered by the app's own card meanings.
+- **Gypsy AI (1 interpretation/day) & offline guide** — Uses a 3-stage pipeline combining **deterministic SHA-256 seeded state/sampling** (daily lens), **Major Arcana domain rules & retrieval** (elements, journey arcs, reversal ratios, paired card dynamics), and **live AI synthesis** (`POST /api/gypsy-reading` powered by server-side `GEMINI_API_KEY`) to produce one coherent reading per day, with unlimited access to the **Offline guide**.
 - **Community board** — Seeded sample reflections plus local posting, likes, and deletion.
 
 ## Getting Started

@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { ArrowLeft, MessageCircleHeart, RotateCcw } from "lucide-react";
+import {
+  PATHWAYS_GIF_SRC,
+  PATHWAYS_STATIC_SRC,
+} from "../components/PathwaysTransition";
 import { TarotCard } from "../components/TarotCard";
 import { getCardsForDeck } from "../data/cards";
 import {
@@ -25,6 +29,10 @@ export function PathwaysPage({ navigate }: PathwaysPageProps) {
   const [step, setStep] = useState<number>(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [takingQuiz, setTakingQuiz] = useState<boolean>(false);
+  const [bannerFailed, setBannerFailed] = useState<boolean>(false);
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const blasphemyCards = getCardsForDeck("blasphemy");
 
@@ -64,44 +72,59 @@ export function PathwaysPage({ navigate }: PathwaysPageProps) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-7">
-      <header className="space-y-3 animate-rise">
-        <p className="eyebrow">Lord of the Mysteries</p>
-        <h1 className="font-display text-3xl leading-tight text-foreground sm:text-4xl">
-          Pathway &amp; Sequence Quiz
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Answer eight questions inspired by the acting method to discover which of the 22 Pathways and Sequence tiers fits your temperament.
-        </p>
-
+      <header className="panel animate-rise relative overflow-hidden p-6 sm:p-8">
+        {!bannerFailed ? (
+          <img
+            src={prefersReducedMotion ? PATHWAYS_STATIC_SRC : PATHWAYS_GIF_SRC}
+            alt="Cosmic hall above the gray fog"
+            referrerPolicy="no-referrer"
+            onError={() => setBannerFailed(true)}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+          />
+        ) : null}
         <div
-          role="group"
-          aria-label="Pathways view"
-          className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1"
-        >
-          <button
-            type="button"
-            aria-pressed={tab === "quiz"}
-            onClick={() => setTab("quiz")}
-            className={`whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-colors ${
-              tab === "quiz"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[hsl(258_34%_6%/0.94)] via-[hsl(258_30%_8%/0.78)] to-[hsl(258_34%_6%/0.55)]"
+        />
+        <div className="relative space-y-3">
+          <p className="eyebrow">Lord of the Mysteries</p>
+          <h1 className="font-display text-3xl leading-tight text-foreground sm:text-4xl">
+            Pathway &amp; Sequence Quiz
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-foreground/85">
+            Answer eight questions inspired by the acting method to discover which of the 22 Pathways and Sequence tiers fits your temperament.
+          </p>
+
+          <div
+            role="group"
+            aria-label="Pathways view"
+            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-[hsl(258_30%_7%/0.72)] p-1 backdrop-blur-sm"
           >
-            Sequence quiz
-          </button>
-          <button
-            type="button"
-            aria-pressed={tab === "directory"}
-            onClick={() => setTab("directory")}
-            className={`whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-colors ${
-              tab === "directory"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            All 22 pathways
-          </button>
+            <button
+              type="button"
+              aria-pressed={tab === "quiz"}
+              onClick={() => setTab("quiz")}
+              className={`whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-colors ${
+                tab === "quiz"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Sequence quiz
+            </button>
+            <button
+              type="button"
+              aria-pressed={tab === "directory"}
+              onClick={() => setTab("directory")}
+              className={`whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-colors ${
+                tab === "directory"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              All 22 pathways
+            </button>
+          </div>
         </div>
       </header>
 

@@ -2,7 +2,13 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Loader2, Send, Sparkles } from "lucide-react";
 import { DeckPicker } from "../components/DeckPicker";
 import { DECKS } from "../data/decks";
-import { requestGypsyChatReply } from "../lib/gypsyAi";
+import {
+  checkGypsyDailyStatus,
+  getLocalDailyGypsyReading,
+  GypsyDailyLimitError,
+  requestGypsyChatReply,
+  type DailyGypsyReading,
+} from "../lib/gypsyAi";
 import { getMentorReply, MENTOR_SUGGESTIONS } from "../lib/mentor";
 import { useLocalStorage } from "../lib/storage";
 import type { DeckId, MentorMessage } from "../types";
@@ -20,7 +26,12 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
     "mentorChat",
     []
   );
-  const [mode, setMode] = useState<ReaderMode>("ai");
+  const [dailyGypsy, setDailyGypsy] = useState<DailyGypsyReading | null>(() =>
+    getLocalDailyGypsyReading()
+  );
+  const [mode, setMode] = useState<ReaderMode>(() =>
+    getLocalDailyGypsyReading() ? "offline" : "ai"
+  );
   const [input, setInput] = useState(initialAsk);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -32,6 +43,14 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
   useEffect(() => {
     setInput(initialAsk);
   }, [initialAsk]);
+
+  useEffect(() => {
+    void checkGypsyDailyStatus().then((existing) => {
+      if (existing) {
+        setDailyGypsy(existing);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     if (messages.length > 0 || loading) {
@@ -50,39 +69,52 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
       content: text,
     };
 
-    const updatedHistory = [...messages, userMsg].slice(-60);
-    setMessages(updatedHistory);
-    setInput("");
-
     if (mode === "offline") {
       const replyMsg: MentorMessage = {
         id: `${Date.now()}-a`,
         role: "assistant",
         content: getMentorReply(text, deckId),
       };
-      setMessages((prev) => [...prev, replyMsg].slice(-60));
+      setMessages((prev) => [...prev, userMsg, replyMsg].slice(-60));
+      setInput("");
       return;
     }
 
+    if (dailyGypsy) {
+      setErrorMsg(
+        "You have already claimed today's Gypsy AI interpretation. Switch to Offline guide to keep exploring cards today."
+      );
+      return;
+    }
+
+    setMessages((prev) => [...prev, userMsg].slice(-60));
+    setInput("");
     setLoading(true);
     try {
-      const replyText = await requestGypsyChatReply({
+      const record = await requestGypsyChatReply({
         deckName,
         message: text,
-        messages: messages.slice(-8),
       });
+      setDailyGypsy(record);
       const replyMsg: MentorMessage = {
         id: `${Date.now()}-a`,
         role: "assistant",
-        content: replyText,
+        content: record.reply,
       };
       setMessages((prev) => [...prev, replyMsg].slice(-60));
+      setMode("offline");
     } catch (error) {
-      setErrorMsg(
-        error instanceof Error
-          ? error.message
-          : "Gypsy AI could not answer right now. Try switching to Offline guide."
-      );
+      if (error instanceof GypsyDailyLimitError) {
+        if (error.reading) setDailyGypsy(error.reading);
+        setMode("offline");
+        setErrorMsg(error.message);
+      } else {
+        setErrorMsg(
+          error instanceof Error
+            ? error.message
+            : "Gypsy AI could not answer right now. Try switching to Offline guide."
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -104,18 +136,47 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
           Back to reading
         </button>
-        <p className="eyebrow">
-          {mode === "ai" ? "Live AI reading" : "Local card guide"}
+        <p className="eyebrow tabular-nums">
+          {dailyGypsy
+            ? "Daily AI reading · 1 of 1 used today"
+            : "Daily AI reading · 1 available today"}
         </p>
         <h1 className="font-display text-3xl leading-tight text-foreground sm:text-4xl">
           Gypsy AI
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {mode === "ai"
-            ? "Share a question or the cards you pulled for a warm, woven tarot reading powered by the server-side AI service."
-            : "Instant offline guidance drawn directly from this app's own Major Arcana meanings—works anywhere without a connection."}
+          Receive one coherent Gypsy AI interpretation each day—combining a seeded daily lens, Major Arcana domain rules, and live synthesis. Continue anytime with the instant Offline guide.
         </p>
       </header>
+
+      {dailyGypsy ? (
+        <section className="panel space-y-3 border-primary/35 p-5 sm:p-6">
+          <div className="space-y-1">
+            <p className="eyebrow">Today&apos;s saved Gypsy AI interpretation</p>
+            <p className="text-xs text-primary">
+              {dailyGypsy.pipeline.toneLens} lens ·{" "}
+              {dailyGypsy.pipeline.dominantElement} ·{" "}
+              {dailyGypsy.pipeline.stageSummary} ·{" "}
+              {dailyGypsy.pipeline.reversalPattern}
+            </p>
+            {dailyGypsy.question ? (
+              <p className="text-xs text-muted-foreground">
+                Question: &ldquo;{dailyGypsy.question}&rdquo;
+              </p>
+            ) : null}
+          </div>
+          <div className="whitespace-pre-line text-sm leading-relaxed text-foreground">
+            {dailyGypsy.reply}
+          </div>
+          {dailyGypsy.pipeline.matchedRules.length > 0 ? (
+            <ul className="space-y-1 border-t border-white/[0.08] pt-3 text-xs leading-relaxed text-muted-foreground">
+              {dailyGypsy.pipeline.matchedRules.map((rule) => (
+                <li key={rule}>· {rule}</li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <DeckPicker value={deckId} onChange={setDeckId} showBlurb={false} />
@@ -139,7 +200,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
-            Gypsy AI
+            {dailyGypsy ? "Gypsy AI (used)" : "Gypsy AI (1/day)"}
           </button>
           <button
             type="button"
@@ -163,7 +224,9 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
         {messages.length === 0 ? (
           <div className="space-y-4">
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 text-sm leading-relaxed text-foreground">
-              Welcome to the table. Name a card on your mind, share a spread you drew, or ask what pattern is unfolding today.
+              {mode === "ai" && !dailyGypsy
+                ? "Your single daily Gypsy AI interpretation is ready. Ask your question and name any cards you drew, and she will weave them into one grounded reading."
+                : "Use the Offline guide anytime to explore Major Arcana meanings, upright cues, and reversed symbolism."}
             </div>
             <div className="flex flex-wrap gap-2">
               {MENTOR_SUGGESTIONS.map((suggestion) => (
@@ -216,7 +279,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
             <div className="flex justify-start">
               <div className="inline-flex items-center gap-2 rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs text-primary">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2} />
-                Gypsy AI is reading the cards...
+                Weaving your daily reading...
               </div>
             </div>
           ) : null}
@@ -234,7 +297,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
           className="flex items-end gap-2 border-t border-white/[0.08] pt-4"
         >
           <label htmlFor="mentor-input" className="sr-only">
-            Ask Gypsy AI about a card or spread
+            Ask Gypsy AI or the offline guide
           </label>
           <textarea
             id="mentor-input"
@@ -242,12 +305,16 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
             onChange={(e) => setInput(e.target.value)}
             rows={2}
             maxLength={600}
-            placeholder="Ask Gypsy AI about The Moon, Strength reversed, or paste a spread…"
+            placeholder={
+              mode === "ai" && !dailyGypsy
+                ? "Ask your single daily Gypsy AI question (include any cards drawn)…"
+                : "Look up The Moon, Strength reversed, or a spread in the Offline guide…"
+            }
             className="flex-1 resize-none rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/50"
           />
           <button
             type="submit"
-            disabled={!input.trim() || loading}
+            disabled={!input.trim() || loading || (mode === "ai" && Boolean(dailyGypsy))}
             aria-label="Send message"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
           >
