@@ -129,7 +129,7 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
             }}
             className="whitespace-nowrap transition-colors hover:text-foreground"
           >
-            Tarot mentor
+            Gypsy AI
           </a>
           <a
             href="#/profile/lore"

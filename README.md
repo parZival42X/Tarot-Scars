@@ -16,7 +16,7 @@ Converted into a clean, standalone GitHub-ready repository with zero external pl
 - **Optional account sign-in & card gains history** — Continue offline in `localStorage`, or sign in with Google in **Profile** (`#/profile`) to back up and merge your collection, rare copies, deck bonds, weekly Blasphemy progress, and a chronological log of previous card gains via Firebase Firestore.
 - **Collection, deck bonding & interviews** — Claim a daily card, collect rare gilded copies, bond with a deck to unlock energy recharging, rare-card luck, golden card backs, and a 6-question interactive deck interview.
 - **Lore archive** — Unlock 66 card lore essays and bundled public-domain artwork as you collect cards.
-- **Local Tarot Mentor** — Deterministic, offline guide powered directly by the app's own card meanings (with crisis safety handling).
+- **Gypsy AI & offline card guide** — Get woven, cohesive spread interpretations and multi-turn tarot readings via **Gypsy AI** (`POST /api/gypsy-reading` powered by a server-side `GEMINI_API_KEY` using `@google/genai`), or switch anytime to the instant **Offline guide** powered by the app's own card meanings.
 - **Community board** — Seeded sample reflections plus local posting, likes, and deletion.
 
 ## Getting Started
@@ -48,7 +48,8 @@ Open `http://localhost:3000`.
 │   ├── lore/                      # 44 bundled RWS & Marseille card JPEGs
 │   └── manifest.webmanifest       # Web app manifest referencing the app icon
 ├── releases/
-│   └── tarot-scars.apk            # Pre-built installable Android APK (debug-signed)
+│   ├── tarot-scars-v1.3.apk       # Latest installable Android APK (v1.3, debug-signed)
+│   └── tarot-scars-v1.2.apk       # Previous Android APK archive (v1.2, debug-signed)
 ├── scripts/
 │   └── install-android-sdk.sh     # Portable JDK 21 & Android SDK installer (no sudo)
 ├── src/
@@ -79,9 +80,10 @@ The app uses hash routing (`#/reading`, `#/cards`, etc.) and `import.meta.env.BA
 
 ## Android Download (APK)
 
-A pre-built, verified Android APK (`com.tarotscars.app`, API 23–35) is included directly in the repository:
+Pre-built, verified Android APKs (`com.tarotscars.app`, API 23–35) are included directly in the repository:
 
-- **[Download `tarot-scars.apk`](./releases/tarot-scars.apk)** (v1.2, ~23 MB, debug-signed for sideloading)
+- **Latest:** **[Download `tarot-scars-v1.3.apk`](./releases/tarot-scars-v1.3.apk)** (v1.3, ~23 MB, debug-signed — includes Gypsy AI reading panel & live chat with Offline guide toggle, full 88-card artwork, Google sign-in, and reorganized layout)
+- **Previous:** **[Download `tarot-scars-v1.2.apk`](./releases/tarot-scars-v1.2.apk)** (v1.2, ~23 MB, debug-signed — prior build preserved for rollback)
 
 ### Automated GitHub Actions Builds
 
@@ -102,9 +104,9 @@ To install a portable Temurin JDK 21 and Android SDK command-line tools without 
 
 ## Artwork & License
 
-| Splash Screen | App Preview |
-| --- | --- |
-| <img src="./public/assets/aistudio/terot-scars-splash_63dac714.gif" alt="Tarot Scars animated splash screen" width="220" /> | <img src="./public/assets/aistudio/Screenshot_2026-12-29_101959_c128bc4c.png" alt="Tarot Scars app preview" width="520" /> |
+| Splash Screen | Previous Preview | Updated Layout Preview |
+| --- | --- | --- |
+| <img src="./public/assets/aistudio/terot-scars-splash_63dac714.gif" alt="Tarot Scars animated splash screen" width="200" /> | <img src="./public/assets/aistudio/Screenshot_2026-12-29_101959_c128bc4c.png" alt="Tarot Scars previous preview" width="320" /> | <img src="./public/assets/aistudio/Screenshot_2026-12-29_124418_433c58ff.png" alt="Tarot Scars updated home layout preview" width="320" /> |
 
 - Application code is released under the **MIT License** (see `LICENSE`).
 - Bundled 1909 Rider-Waite-Smith and historical Tarot de Marseille Major Arcana illustrations are in the public domain.

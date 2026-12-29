@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  Loader2,
   Lock,
   MessageCircleHeart,
   RotateCcw,
@@ -13,6 +14,7 @@ import { InterpretationsPanel } from "../components/ReadingView";
 import { RewardNote } from "../components/RewardNote";
 import { TarotCard } from "../components/TarotCard";
 import { shuffleDeck } from "../data/cards";
+import { DECKS } from "../data/decks";
 import { BOND_MIRROR_SPREAD, CORE_SPREADS, FOCUS_OPTIONS } from "../data/spreads";
 import { recordActivity } from "../lib/arcana";
 import {
@@ -21,6 +23,7 @@ import {
   useCollection,
   type ReadingRewardResult,
 } from "../lib/collection";
+import { requestGypsySpreadReading } from "../lib/gypsyAi";
 import { useLocalStorage } from "../lib/storage";
 import type { DeckId, DrawnCard, SavedReading } from "../types";
 
@@ -44,6 +47,9 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
   const [picked, setPicked] = useState<DrawnCard[]>([]);
   const [savedReading, setSavedReading] = useState<SavedReading | null>(null);
   const [reward, setReward] = useState<ReadingRewardResult | null>(null);
+  const [gypsyLoading, setGypsyLoading] = useState(false);
+  const [gypsyReply, setGypsyReply] = useState<string | null>(null);
+  const [gypsyError, setGypsyError] = useState<string | null>(null);
 
   const bondLevel = getBondLevel(collectionState, deckId);
   const availableSpreads =
@@ -51,6 +57,7 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
   const activeSpread =
     availableSpreads.find((s) => s.id === spreadId) || availableSpreads[0];
   const gildedBacks = bondLevel >= 4;
+  const activeDeckName = DECKS.find((d) => d.id === deckId)?.name || "Rider-Waite-Smith";
 
   function beginShuffle() {
     const shuffled = shuffleDeck(deckId)
@@ -63,7 +70,38 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
     setPicked([]);
     setSavedReading(null);
     setReward(null);
+    setGypsyReply(null);
+    setGypsyError(null);
     setStage("draw");
+  }
+
+  async function handleGypsyReading() {
+    if (!savedReading || picked.length === 0 || gypsyLoading) return;
+    setGypsyLoading(true);
+    setGypsyError(null);
+    try {
+      const reply = await requestGypsySpreadReading({
+        deckName: activeDeckName,
+        spreadName: activeSpread.name,
+        question: savedReading.question || undefined,
+        focus: savedReading.focus || undefined,
+        cards: picked.map((c) => ({
+          name: c.name,
+          position: c.position,
+          reversed: c.reversed,
+          meaning: c.reversed ? c.reversedMeaning : c.upright,
+        })),
+      });
+      setGypsyReply(reply);
+    } catch (error) {
+      setGypsyError(
+        error instanceof Error
+          ? error.message
+          : "Gypsy AI could not complete this reading right now."
+      );
+    } finally {
+      setGypsyLoading(false);
+    }
   }
 
   function handlePickCard(index: number) {
@@ -374,6 +412,48 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
             </section>
           ) : null}
 
+          <section className="panel space-y-4 border-primary/35 p-6">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="space-y-1">
+                <p className="eyebrow">AI reading</p>
+                <h2 className="font-display text-2xl text-foreground">
+                  Gypsy AI interpretation
+                </h2>
+                <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
+                  Weave every drawn card, position, and orientation into one cohesive reading for your question.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={gypsyLoading}
+                onClick={() => void handleGypsyReading()}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {gypsyLoading ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2} />
+                    Reading the cards...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
+                    {gypsyReply ? "Read again" : "Read with Gypsy AI"}
+                  </>
+                )}
+              </button>
+            </div>
+
+            {gypsyError ? (
+              <p className="text-xs leading-relaxed text-accent">{gypsyError}</p>
+            ) : null}
+
+            {gypsyReply ? (
+              <div className="whitespace-pre-line rounded-2xl border border-primary/20 bg-white/[0.03] p-5 text-sm leading-relaxed text-foreground">
+                {gypsyReply}
+              </div>
+            ) : null}
+          </section>
+
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
@@ -383,7 +463,7 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
               className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-5 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
             >
               <MessageCircleHeart className="h-4 w-4" strokeWidth={1.7} />
-              Ask the mentor
+              Ask Gypsy AI
             </button>
             <button
               type="button"
