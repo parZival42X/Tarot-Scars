@@ -34,7 +34,7 @@ export function CollectionPage({ navigate }: CollectionPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-7">
+    <div className="mx-auto max-w-5xl space-y-7">
       <header className="space-y-2 animate-rise">
         <button
           type="button"
@@ -148,7 +148,7 @@ export function CollectionPage({ navigate }: CollectionPageProps) {
         </div>
       </section>
 
-      <div className="space-y-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         {DECKS.map((deck) => {
           const progress = getDeckProgress(state, deck.id);
           const bondLevel = getBondLevel(state, deck.id);
@@ -160,7 +160,7 @@ export function CollectionPage({ navigate }: CollectionPageProps) {
               key={deck.id}
               type="button"
               onClick={() => navigate(`/profile/collection/${deck.id}`)}
-              className="panel block w-full space-y-3 p-5 text-left transition-colors hover:bg-white/[0.06]"
+              className="panel panel-interactive flex h-full w-full flex-col justify-between gap-3 p-5 text-left"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="font-display text-xl text-foreground">

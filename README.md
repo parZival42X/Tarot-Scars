@@ -12,7 +12,8 @@ Converted into a clean, standalone GitHub-ready repository with zero external pl
 - **Lord of the Mysteries Pathway & Sequence quiz** — Dedicated **Pathways** tab (`#/pathways`) featuring an 8-question acting-method quiz across all 22 Pathways and Sequence tiers (`Sequence 9`–`Sequence 4` matched tier, full ladder to `Sequence 0`), saved local result, and a browseable 22-pathway directory.
 - **Interactive spreads & reading journal** — Single Insight, Past · Present · Future, Situation · Action · Outcome, Five Card Cross, plus the unlockable **Bond Mirror** spread. Save questions, focus areas, and personal interpretations.
 - **Yes / No tarot** — Quick one-card binary divination pull returning a **Yes**, **No**, or **It depends** lean with context, toggleable between traditional meaning + orientation or orientation only.
-- **Card library** — Browse all 22 Major Arcana across traditions with upright cues, reversed meanings, and symbolic descriptions.
+- **Card library & full deck artwork** — All 88 cards across Rider-Waite-Smith (22 public-domain 1909 plates), Tarot de Marseille (22 historical woodcuts), Thoth (tinted esoteric plates), and **The Cards of Blasphemy** (12 original Victorian-gothic illustrations + 10 crimson-and-gold tinted engravings) render real card artwork.
+- **Optional account sign-in & card gains history** — Continue offline in `localStorage`, or sign in with Google in **Profile** (`#/profile`) to back up and merge your collection, rare copies, deck bonds, weekly Blasphemy progress, and a chronological log of previous card gains via Firebase Firestore.
 - **Collection, deck bonding & interviews** — Claim a daily card, collect rare gilded copies, bond with a deck to unlock energy recharging, rare-card luck, golden card backs, and a 6-question interactive deck interview.
 - **Lore archive** — Unlock 66 card lore essays and bundled public-domain artwork as you collect cards.
 - **Local Tarot Mentor** — Deterministic, offline guide powered directly by the app's own card meanings (with crisis safety handling).
@@ -80,7 +81,7 @@ The app uses hash routing (`#/reading`, `#/cards`, etc.) and `import.meta.env.BA
 
 A pre-built, verified Android APK (`com.tarotscars.app`, API 23–35) is included directly in the repository:
 
-- **[Download `tarot-scars.apk`](./releases/tarot-scars.apk)** (v1.1, ~17 MB, debug-signed for sideloading)
+- **[Download `tarot-scars.apk`](./releases/tarot-scars.apk)** (v1.2, ~23 MB, debug-signed for sideloading)
 
 ### Automated GitHub Actions Builds
 

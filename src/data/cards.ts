@@ -574,6 +574,10 @@ export function getCardsForDeck(deckId: DeckId = "rws"): CardVariant[] {
       }
     }
     const tradition = card[deckId] || card.rws;
+    const defaultImage =
+      deckId === "marseille"
+        ? `/lore/marseille-${card.key}.jpg`
+        : `/lore/rws-${card.key}.jpg`;
     return {
       key: card.key,
       glyph: card.glyph as CardGlyph,
@@ -583,6 +587,7 @@ export function getCardsForDeck(deckId: DeckId = "rws"): CardVariant[] {
       description: tradition.description,
       upright: tradition.upright,
       reversedMeaning: tradition.reversed,
+      image: defaultImage,
     };
   });
 }

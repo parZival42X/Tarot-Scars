@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CircleDot,
   Crown,
@@ -54,8 +54,16 @@ export function TarotCard({
   className = "",
 }: TarotCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [card?.image]);
+
   const Icon = (card?.glyph && CARD_GLYPHS[card.glyph]) || Star;
   const isBlasphemy = card?.tradition === "blasphemy";
+  const isThoth = card?.tradition === "thoth";
+  const isEngravedBlasphemy =
+    isBlasphemy && Boolean(card?.image?.startsWith("/lore/"));
   const imageSrc =
     !faceDown && card?.image && !imageFailed
       ? `${import.meta.env.BASE_URL}${card.image.replace(/^\//, "")}`
@@ -80,15 +88,27 @@ export function TarotCard({
             onError={() => setImageFailed(true)}
             className={`absolute inset-0 h-full w-full object-cover transition-transform duration-200 ${
               card?.reversed ? "rotate-180" : ""
+            } ${
+              isEngravedBlasphemy
+                ? "sepia-[0.42] contrast-110 brightness-[0.82] saturate-[0.9]"
+                : isThoth
+                ? "saturate-[0.82] contrast-110 brightness-[0.88] hue-rotate-[205deg]"
+                : ""
             }`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/45"
+            className={`pointer-events-none absolute inset-0 ${
+              isEngravedBlasphemy
+                ? "bg-gradient-to-t from-[#190910]/95 via-[#3f1422]/25 to-[#160b14]/60"
+                : isThoth
+                ? "bg-gradient-to-t from-[#0d0a1f]/95 via-[#2a194a]/20 to-[#110a24]/55"
+                : "bg-gradient-to-t from-black/90 via-black/20 to-black/45"
+            }`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[6px] rounded-[16px] border border-[#e3c88b]/40"
+            className="pointer-events-none absolute inset-[6px] rounded-[16px] border border-[#e3c88b]/45"
           />
           <div className="relative flex h-full flex-col items-center justify-between px-2.5 py-3 text-center">
             <span className="text-[10px] tabular-nums tracking-[0.2em] text-[#f3dfb0]">

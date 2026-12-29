@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Layout } from "./components/Layout";
 import { SplashScreen } from "./components/SplashScreen";
+import { AuthProvider } from "./lib/AuthContext";
 import { recordAppOpened } from "./lib/collection";
 import { CardsPage } from "./pages/CardsPage";
 import { CollectionPage } from "./pages/CollectionPage";
@@ -136,11 +138,13 @@ export default function App() {
   }
 
   return (
-    <>
-      <SplashScreen />
-      <Layout currentPath={route.path} navigate={navigate}>
-        {renderPage()}
-      </Layout>
-    </>
+    <ErrorBoundary>
+      <AuthProvider>
+        <SplashScreen />
+        <Layout currentPath={route.path} navigate={navigate}>
+          {renderPage()}
+        </Layout>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

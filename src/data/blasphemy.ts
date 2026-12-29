@@ -52,7 +52,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "II",
     glyph: "scale",
     category: "Virtues",
-    image: null,
+    image: "/lore/marseille-priestess.jpg",
     copy: {
       name: "Paragon",
       numeral: "II",
@@ -69,7 +69,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "III",
     glyph: "flame",
     category: "Trials",
-    image: null,
+    image: "/lore/marseille-empress.jpg",
     copy: {
       name: "Demoness",
       numeral: "III",
@@ -103,7 +103,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "V",
     glyph: "flame",
     category: "Trials",
-    image: null,
+    image: "/lore/marseille-hierophant.jpg",
     copy: {
       name: "Tyrant",
       numeral: "V",
@@ -120,7 +120,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "VI",
     glyph: "eye",
     category: "Trials",
-    image: null,
+    image: "/lore/marseille-lovers.jpg",
     copy: {
       name: "Error",
       numeral: "VI",
@@ -137,7 +137,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "VII",
     glyph: "flame",
     category: "Journey",
-    image: null,
+    image: "/lore/marseille-chariot.jpg",
     copy: {
       name: "Red Priest",
       numeral: "VII",
@@ -154,7 +154,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "VIII",
     glyph: "sun",
     category: "Virtues",
-    image: null,
+    image: "/lore/marseille-strength.jpg",
     copy: {
       name: "Twilight Giant",
       numeral: "VIII",
@@ -171,7 +171,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "IX",
     glyph: "eye",
     category: "Celestial",
-    image: null,
+    image: "/src/assets/images/blasphemy_hermit_1798571329857.jpg",
     copy: {
       name: "Hermit",
       numeral: "IX",
@@ -205,7 +205,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "XI",
     glyph: "scale",
     category: "Virtues",
-    image: null,
+    image: "/lore/marseille-justice.jpg",
     copy: {
       name: "Justiciar",
       numeral: "XI",
@@ -222,7 +222,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "XII",
     glyph: "moon",
     category: "Trials",
-    image: null,
+    image: "/src/assets/images/blasphemy_hanged_1798571330951.jpg",
     copy: {
       name: "Hanged Man",
       numeral: "XII",
@@ -239,7 +239,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "XIII",
     glyph: "mountain",
     category: "Journey",
-    image: null,
+    image: "/src/assets/images/blasphemy_death_1798571330119.jpg",
     copy: {
       name: "Death",
       numeral: "XIII",
@@ -256,7 +256,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "XIV",
     glyph: "key",
     category: "Virtues",
-    image: null,
+    image: "/lore/marseille-temperance.jpg",
     copy: {
       name: "Chained",
       numeral: "XIV",
@@ -273,7 +273,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "XV",
     glyph: "flame",
     category: "Trials",
-    image: null,
+    image: "/lore/marseille-devil.jpg",
     copy: {
       name: "Abyss",
       numeral: "XV",
@@ -290,7 +290,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "XVI",
     glyph: "eye",
     category: "Archetypes",
-    image: null,
+    image: "/src/assets/images/blasphemy_tower_1798571330373.jpg",
     copy: {
       name: "White Tower",
       numeral: "XVI",
@@ -307,7 +307,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "XVII",
     glyph: "star",
     category: "Celestial",
-    image: null,
+    image: "/src/assets/images/blasphemy_star_1798571331528.jpg",
     copy: {
       name: "Darkness",
       numeral: "XVII",
@@ -358,7 +358,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "XX",
     glyph: "eye",
     category: "Archetypes",
-    image: null,
+    image: "/lore/marseille-judgement.jpg",
     copy: {
       name: "Visionary",
       numeral: "XX",
@@ -375,7 +375,7 @@ export const BLASPHEMY_CARDS: BlasphemyCardMeta[] = [
     numeral: "XXI",
     glyph: "heart",
     category: "Journey",
-    image: null,
+    image: "/src/assets/images/blasphemy_world_1798571330969.jpg",
     copy: {
       name: "Mother",
       numeral: "XXI",

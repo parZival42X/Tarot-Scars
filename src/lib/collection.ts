@@ -8,6 +8,7 @@ import type {
   DeckInterviewAnswer,
   SavedReadingCard,
 } from "../types";
+import { pushProgressSnapshot, recordCardGainToCloud } from "./cloudSync";
 import { readStorage, useLocalStorage, writeStorage } from "./storage";
 
 const STORAGE_KEY = "collection";
@@ -247,16 +248,19 @@ export function recordBlasphemyDailyReading(
   };
   const { next, unlockedNow } = syncBlasphemyUnlocks(updated);
   saveCollectionState(next);
+  void pushProgressSnapshot(next);
 
   if (unlockedNow.length > 0) {
     const key = unlockedNow[unlockedNow.length - 1];
-    return {
+    const reward: CardReward = {
       deckId: "blasphemy",
       key,
       rare: true,
       isNew: true,
       completed: getDeckProgress(next, "blasphemy").complete,
     };
+    void recordCardGainToCloud(reward, "blasphemy");
+    return reward;
   }
   return null;
 }
@@ -275,7 +279,10 @@ export function claimDailyCard(deckId: DeckId): CardReward | null {
       : pickRandom(allKeys);
 
   const { next, reward } = awardCard(state, deckId, chosenKey);
-  saveCollectionState({ ...next, lastLogin: today });
+  const updated = { ...next, lastLogin: today };
+  saveCollectionState(updated);
+  void pushProgressSnapshot(updated);
+  void recordCardGainToCloud(reward, "daily");
   return reward;
 }
 
@@ -330,6 +337,9 @@ export function recordReadingReward(
   }
 
   saveCollectionState(state);
+  if (cardReward) {
+    void recordCardGainToCloud(cardReward, "reading");
+  }
 
   const blasphemyReward = recordBlasphemyDailyReading(today);
   if (!cardReward && blasphemyReward) {

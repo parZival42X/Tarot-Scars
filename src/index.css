@@ -66,16 +66,36 @@
 
 .panel {
   border-radius: 1.5rem;
-  border: 1px solid hsl(0 0% 100% / 0.09);
-  background-color: hsl(260 24% 11% / 0.72);
-  backdrop-filter: blur(8px);
+  border: 1px solid hsl(0 0% 100% / 0.085);
+  background: linear-gradient(
+    180deg,
+    hsl(260 25% 12% / 0.78) 0%,
+    hsl(259 26% 9.5% / 0.76) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.05),
+    0 20px 50px -34px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+}
+
+.panel-interactive {
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.panel-interactive:hover {
+  border-color: hsl(39 58% 64% / 0.34);
+  transform: translateY(-2px);
 }
 
 .eyebrow {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  color: hsl(39 58% 64% / 0.88);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(39 58% 66% / 0.9);
 }
 
 .font-display {
