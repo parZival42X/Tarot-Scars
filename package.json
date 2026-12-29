@@ -31,5 +31,10 @@
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
     "@types/express": "^4.17.21"
-  }
+  },
+  "description": "A quiet, local-first tarot application built with React, TypeScript, Vite, and Tailwind CSS. All readings, streaks, card collections, deck bonds, lore unlocks, mentor chats, and community reflections run entirely in the browser using `localStorage`—no backend, database, or API keys are required.",
+  "main": "index.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
 }

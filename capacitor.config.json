@@ -1,0 +1,10 @@
+{
+  "appId": "com.tarotscars.app",
+  "appName": "Tarot Scars",
+  "webDir": "dist",
+  "backgroundColor": "#15112b",
+  "android": {
+    "backgroundColor": "#15112b",
+    "allowMixedContent": false
+  }
+}

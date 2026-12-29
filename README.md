@@ -36,11 +36,17 @@ Open `http://localhost:3000`.
 ## Project Structure
 
 ```text
-├── .github/workflows/deploy.yml   # GitHub Pages build & deploy workflow
+├── .github/workflows/
+│   ├── android-apk.yml            # Automated Android APK build & GitHub Release workflow
+│   └── deploy.yml                 # GitHub Pages build & deploy workflow
 ├── public/
 │   ├── assets/aistudio/           # App icon (1024x1024) & animated splash screen GIF
 │   ├── lore/                      # 44 bundled RWS & Marseille card JPEGs
 │   └── manifest.webmanifest       # Web app manifest referencing the app icon
+├── releases/
+│   └── tarot-scars.apk            # Pre-built installable Android APK (debug-signed)
+├── scripts/
+│   └── install-android-sdk.sh     # Portable JDK 21 & Android SDK installer (no sudo)
 ├── src/
 │   ├── components/                # Layout, TarotCard, DeckPicker, LoreArtwork, ReadingView
 │   ├── data/                      # decks.ts, cards.ts, spreads.ts, lore.ts
@@ -52,6 +58,7 @@ Open `http://localhost:3000`.
 │   └── types.ts
 ├── .env.example
 ├── .gitignore
+├── capacitor.config.json          # Android packaging config (app ID, name, theme color)
 ├── index.html
 ├── LICENSE
 ├── package.json
@@ -65,6 +72,29 @@ The app uses hash routing (`#/reading`, `#/cards`, etc.) and `import.meta.env.BA
 1. Push this repository to GitHub on the `main` branch.
 2. In your repository settings, go to **Pages** and set **Source** to **GitHub Actions**.
 3. The included `.github/workflows/deploy.yml` workflow builds with the repository subpath (`--base=/<repo>/`) and publishes `dist/` automatically.
+
+## Android Download (APK)
+
+A pre-built, verified Android APK (`com.tarotscars.app`, API 23–35) is included directly in the repository:
+
+- **[Download `tarot-scars.apk`](./releases/tarot-scars.apk)** (~12 MB, debug-signed for sideloading)
+
+### Automated GitHub Actions Builds
+
+This repository also includes a Capacitor configuration (`capacitor.config.json`) and a GitHub Actions workflow (`.github/workflows/android-apk.yml`) that rebuilds `tarot-scars.apk` with your app icon and `#15112b` theme color every time you push to `main` (or run **Actions → Build Android APK → Run workflow**).
+
+1. In **Settings → Actions → General**, ensure **Workflow permissions** is set to **Read and write permissions**.
+2. Once the workflow completes, download the latest **`tarot-scars.apk`** from the repository's **Releases** page (`android-latest`) or from the workflow run's **Artifacts**.
+
+### Local Portable JDK & Android SDK
+
+To install a portable Temurin JDK 21 and Android SDK command-line tools without root access:
+
+```bash
+./scripts/install-android-sdk.sh
+```
+
+> Note: Debug APKs are intended for sideloading. For Google Play Store distribution, generate a signed release keystore and build with `./gradlew assembleRelease` or `bundleRelease`.
 
 ## Artwork & License
 
