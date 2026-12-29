@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  --color-background: hsl(258 30% 6%);
+  --color-foreground: hsl(40 24% 93%);
+  --color-card: hsl(260 24% 10%);
+  --color-card-foreground: hsl(40 24% 93%);
+  --color-popover: hsl(260 24% 10%);
+  --color-popover-foreground: hsl(40 24% 93%);
+  --color-primary: hsl(39 58% 64%);
+  --color-primary-foreground: hsl(258 30% 8%);
+  --color-secondary: hsl(262 18% 15%);
+  --color-secondary-foreground: hsl(40 24% 93%);
+  --color-muted: hsl(260 16% 14%);
+  --color-muted-foreground: hsl(40 12% 68%);
+  --color-accent: hsl(268 42% 68%);
+  --color-accent-foreground: hsl(40 24% 96%);
+  --color-destructive: hsl(0 62% 56%);
+  --color-destructive-foreground: hsl(0 0% 98%);
+  --color-border: hsl(260 16% 20%);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    letter-spacing: 0.005em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.panel {
+  border-radius: 1.5rem;
+  border: 1px solid hsl(0 0% 100% / 0.09);
+  background-color: hsl(260 24% 11% / 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: hsl(39 58% 64% / 0.88);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-float,
+  .animate-shimmer {
+    animation: none;
+  }
+}

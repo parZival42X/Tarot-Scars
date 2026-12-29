@@ -1,0 +1,17 @@
+{
+  "name": "Arcana — Tarot Readings",
+  "short_name": "Arcana",
+  "description": "A quiet, local-first tarot app to draw daily cards, keep a reading journal, collect card lore, and share readings.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#15112b",
+  "theme_color": "#15112b",
+  "icons": [
+    {
+      "src": "./assets/aistudio/android-icon-1024_140b0448.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
