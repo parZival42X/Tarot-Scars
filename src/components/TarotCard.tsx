@@ -74,7 +74,7 @@ export function TarotCard({
       {faceDown ? (
         <div className="relative flex h-full flex-col items-center justify-center gap-3 text-primary/75">
           <Moon className="h-8 w-8 animate-shimmer" strokeWidth={1.1} />
-          <span className="text-[11px] tracking-[0.22em]">Arcana</span>
+          <span className="text-[10px] tracking-[0.18em]">Tarot Scars</span>
         </div>
       ) : (
         <div className="relative flex h-full flex-col items-center justify-between px-3 py-4 text-center">

@@ -44,7 +44,7 @@ export function SplashScreen() {
   return (
     <div
       role="dialog"
-      aria-label="Terot Scars welcome screen"
+      aria-label="Tarot Scars welcome screen"
       onClick={dismiss}
       className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[#15112b] transition-opacity duration-300 ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
@@ -52,7 +52,7 @@ export function SplashScreen() {
     >
       <img
         src={splashSrc}
-        alt="Terot Scars — Draw a card. Find your question."
+        alt="Tarot Scars — Draw a card. Find your question."
         className="h-full max-h-[100dvh] w-auto max-w-full object-contain"
       />
       <button

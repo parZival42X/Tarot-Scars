@@ -44,7 +44,7 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
             }}
             className="whitespace-nowrap shrink-0 font-display text-xl tracking-wide text-foreground transition-colors hover:text-primary"
           >
-            Arcana
+            Tarot Scars
           </a>
 
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
@@ -85,7 +85,7 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
       </main>
 
       <footer className="mx-auto hidden max-w-5xl items-center justify-between border-t border-white/[0.07] px-8 py-8 text-xs text-muted-foreground md:flex">
-        <p>Arcana — Local-first tarot journal and deck archive.</p>
+        <p>Tarot Scars — Local-first tarot journal and deck archive.</p>
         <div className="flex items-center gap-6">
           <a
             href="#/mentor"

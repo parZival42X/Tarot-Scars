@@ -1,6 +1,6 @@
 {
-  "name": "Arcana — Tarot Readings",
-  "short_name": "Arcana",
+  "name": "Tarot Scars",
+  "short_name": "Tarot Scars",
   "description": "A quiet, local-first tarot app to draw daily cards, keep a reading journal, collect card lore, and share readings.",
   "start_url": "./",
   "display": "standalone",

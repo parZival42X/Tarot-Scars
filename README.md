@@ -1,4 +1,4 @@
-# Arcana — Tarot Readings
+# Tarot Scars
 
 A quiet, local-first tarot application built with React, TypeScript, Vite, and Tailwind CSS. All readings, streaks, card collections, deck bonds, lore unlocks, mentor chats, and community reflections run entirely in the browser using `localStorage`—no backend, database, or API keys are required.
 
@@ -68,5 +68,10 @@ The app uses hash routing (`#/reading`, `#/cards`, etc.) and `import.meta.env.BA
 
 ## Artwork & License
 
+| Splash Screen | App Preview |
+| --- | --- |
+| <img src="./public/assets/aistudio/terot-scars-splash_63dac714.gif" alt="Tarot Scars animated splash screen" width="220" /> | <img src="./public/assets/aistudio/Screenshot_2026-12-29_101959_c128bc4c.png" alt="Tarot Scars app preview" width="520" /> |
+
 - Application code is released under the **MIT License** (see `LICENSE`).
 - Bundled 1909 Rider-Waite-Smith and historical Tarot de Marseille Major Arcana illustrations are in the public domain.
+
