@@ -10,6 +10,7 @@ import {
   ScrollText,
   Trash2,
   UserPlus,
+  X,
 } from "lucide-react";
 import { TarotCard } from "../components/TarotCard";
 import { getCardsForDeck } from "../data/cards";
@@ -55,7 +56,6 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
     authError,
     cardGains,
     loadingGains,
-    signInWithGoogle,
     registerLocal,
     signInLocal,
     removeLocalAccount,
@@ -82,7 +82,17 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
   const [localBusy, setLocalBusy] = useState(false);
   const [localFormError, setLocalFormError] = useState<string | null>(null);
   const [localSuccessNotice, setLocalSuccessNotice] = useState<string | null>(null);
+  const [showGoogleNotice, setShowGoogleNotice] = useState(false);
   const passwordInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!showGoogleNotice) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowGoogleNotice(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showGoogleNotice]);
 
   const [history, , historyReady] = useLocalStorage<SavedReading[]>("history", []);
   const { current: streak } = useStreak();
@@ -280,7 +290,7 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
               <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
                 {user
                   ? "Every card you earn from daily gifts, readings, and weekly Blasphemy unlocks is saved to your Google account and merged across devices."
-                  : "Your collection, journal, and previous card gains are saved privately in this device's local profile. Sign in with Google as well if you want cloud backup across devices."}
+                  : "Your collection, journal, and previous card gains are saved privately in this device's local profile."}
               </p>
             </div>
 
@@ -303,8 +313,8 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
               ) : (
                 <button
                   type="button"
-                  onClick={() => void signInWithGoogle()}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-primary/40 px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                  onClick={() => setShowGoogleNotice(true)}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-muted-foreground line-through decoration-white/60 opacity-80 transition-colors hover:bg-white/[0.05] hover:opacity-100"
                 >
                   <LogIn className="h-3.5 w-3.5" strokeWidth={1.8} />
                   Add Google backup
@@ -499,12 +509,12 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
             </div>
 
             <div className="space-y-3 border-t border-white/[0.08] pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <p className="eyebrow">Cloud backup</p>
-              <h2 className="font-display text-xl text-foreground">
+              <p className="eyebrow">Cloud backup · Unavailable</p>
+              <h2 className="font-display text-xl text-muted-foreground line-through decoration-muted-foreground/70">
                 Sign in with Google
               </h2>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Prefer syncing across phones and browsers? Sign in with Google to back up your card gains, rare gilded copies, deck bonds, and weekly Blasphemy progress.
+                Use a <strong className="font-medium text-foreground">local account</strong> on the left to save your profile, cards, and gains on this device. Google login is currently a placeholder only.
               </p>
               <div className="pt-1">
                 {!authReady ? (
@@ -514,8 +524,8 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => void signInWithGoogle()}
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-primary/40 px-5 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                    onClick={() => setShowGoogleNotice(true)}
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/15 px-5 py-2.5 text-xs font-medium text-muted-foreground line-through decoration-white/60 opacity-80 transition-colors hover:bg-white/[0.05] hover:opacity-100"
                   >
                     <LogIn className="h-3.5 w-3.5" strokeWidth={2} />
                     Sign in with Google
@@ -793,6 +803,64 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
           )}
         </section>
       </div>
+
+      <section className="panel space-y-2 p-6">
+        <p className="eyebrow">Legal notice</p>
+        <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
+          This app is not affiliated with the creators of{" "}
+          <strong className="font-medium text-foreground">
+            THE LORD OF THE MYSTERIES
+          </strong>{" "}
+          franchise and is in no way making profit from this app. It is a fun build concept and is not remaking anyone&apos;s current or past projects. Made strictly with AI and edited from similar services (2025).
+        </p>
+      </section>
+
+      {showGoogleNotice ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="google-placeholder-title"
+          onClick={() => setShowGoogleNotice(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-5 backdrop-blur-sm"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="panel animate-rise w-full max-w-md space-y-4 border-primary/35 p-6 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <p className="eyebrow">Notice</p>
+                <h2
+                  id="google-placeholder-title"
+                  className="font-display text-xl text-foreground"
+                >
+                  Google login unavailable
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Close notice"
+                onClick={() => setShowGoogleNotice(false)}
+                className="rounded-full border border-white/15 p-1.5 text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
+              >
+                <X className="h-4 w-4" strokeWidth={1.8} />
+              </button>
+            </div>
+            <p className="text-sm leading-relaxed text-foreground">
+              it&apos;s only a placeholder, google login is not possible
+            </p>
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setShowGoogleNotice(false)}
+                className="whitespace-nowrap rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                Okay
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

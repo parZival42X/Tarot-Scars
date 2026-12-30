@@ -117,3 +117,6 @@ To install a portable Temurin JDK 21 and Android SDK command-line tools without 
 - Application code is released under the **MIT License** (see `LICENSE`).
 - Bundled 1909 Rider-Waite-Smith and historical Tarot de Marseille Major Arcana illustrations are in the public domain.
 
+## Legal Notice
+
+This app is not affiliated with the creators of **THE LORD OF THE MYSTERIES** franchise and is in no way making profit on this app. It is a fun build concept and is not remaking anyone's current or past projects. Made strictly with AI and edited from similar services (2025).

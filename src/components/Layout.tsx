@@ -112,50 +112,55 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
         {children}
       </main>
 
-      <footer className="mx-auto hidden max-w-6xl items-center justify-between border-t border-white/[0.07] px-8 py-8 text-xs text-muted-foreground md:flex">
-        <p>Tarot Scars — Local-first tarot journal and deck archive.</p>
-        <div className="flex items-center gap-6">
-          <a
-            href="#/yes-no"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/yes-no");
-            }}
-            className="whitespace-nowrap transition-colors hover:text-foreground"
-          >
-            Yes / No
-          </a>
-          <a
-            href="#/mentor"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/mentor");
-            }}
-            className="whitespace-nowrap transition-colors hover:text-foreground"
-          >
-            Gypsy AI
-          </a>
-          <a
-            href="#/profile/lore"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/profile/lore");
-            }}
-            className="whitespace-nowrap transition-colors hover:text-foreground"
-          >
-            Lore archive
-          </a>
-          <a
-            href="#/profile/collection"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/profile/collection");
-            }}
-            className="whitespace-nowrap transition-colors hover:text-foreground"
-          >
-            Collection
-          </a>
+      <footer className="mx-auto max-w-6xl space-y-4 border-t border-white/[0.07] px-5 pb-24 pt-7 text-xs text-muted-foreground sm:px-8 md:pb-8">
+        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+          <p>Tarot Scars — Local-first tarot journal and deck archive.</p>
+          <div className="flex flex-wrap items-center gap-6">
+            <a
+              href="#/yes-no"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/yes-no");
+              }}
+              className="whitespace-nowrap transition-colors hover:text-foreground"
+            >
+              Yes / No
+            </a>
+            <a
+              href="#/mentor"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/mentor");
+              }}
+              className="whitespace-nowrap transition-colors hover:text-foreground"
+            >
+              Gypsy AI
+            </a>
+            <a
+              href="#/profile/lore"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/profile/lore");
+              }}
+              className="whitespace-nowrap transition-colors hover:text-foreground"
+            >
+              Lore archive
+            </a>
+            <a
+              href="#/profile/collection"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/profile/collection");
+              }}
+              className="whitespace-nowrap transition-colors hover:text-foreground"
+            >
+              Collection
+            </a>
+          </div>
         </div>
+        <p className="max-w-4xl border-t border-white/[0.05] pt-3 text-[11px] leading-relaxed text-muted-foreground/80">
+          Legal notice: This app is not affiliated with the creators of THE LORD OF THE MYSTERIES franchise and is in no way making profit on this app. It is a fun build concept and is not remaking anyone&apos;s current or past projects. Made strictly with AI and edited from similar services (2025).
+        </p>
       </footer>
 
       <nav
