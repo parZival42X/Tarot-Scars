@@ -362,7 +362,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.`,
   },
   {
-    name: "Apache License, Version 2.0 (applies to @google/genai, firebase, typescript)",
+    name: "Apache License, Version 2.0 (applies to @google/genai, typescript)",
     text: `Licensed under the Apache License, Version 2.0 (the "License"); you may not use these files except in compliance with the License. You may obtain a copy of the License at:
 
 https://www.apache.org/licenses/LICENSE-2.0
@@ -391,11 +391,9 @@ export const OPEN_SOURCE_NOTICES: OpenSourcePackageNotice[] = [
   { name: "lucide-react", version: "0.546.0", license: "ISC", role: "Iconography" },
   { name: "dotenv", version: "17.4.2", license: "BSD-2-Clause", role: "Server environment loader" },
   { name: "@google/genai", version: "2.32.0", license: "Apache-2.0", role: "Optional Gypsy AI SDK" },
-  { name: "firebase", version: "13.5.1", license: "Apache-2.0", role: "Bundled SDK (cloud sync disabled)" },
   { name: "typescript", version: "7.1.2", license: "Apache-2.0", role: "Type checking" },
   { name: "esbuild", version: "0.25.12", license: "MIT", role: "Fast JS/TS compiler" },
   { name: "tsx", version: "4.23.18", license: "MIT", role: "TypeScript server runner" },
-  { name: "autoprefixer", version: "10.7.1", license: "MIT", role: "CSS vendor prefixing" },
 ];
 
 export interface UnusedPermissionItem {

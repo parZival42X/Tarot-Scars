@@ -6,19 +6,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-  type User,
-} from "firebase/auth";
-import {
-  fetchCardGainsHistory,
-  syncCollectionOnSignIn,
-  type SavedCardGain,
-} from "./cloudSync";
-import { auth, googleProvider } from "./firebase";
+import type { SavedCardGain } from "./cloudSync";
+import type { LocalAuthUser } from "./firebase";
 import { DEFAULT_COLLECTION } from "./collection";
+import type {
+  LocalAccountSummary,
+  LocalCardGain,
+  LocalSessionUser,
+} from "./localAuth";
 import {
   createLocalAccount,
   deleteLocalAccount,
@@ -27,17 +22,13 @@ import {
   renameLocalAccount,
   saveLocalAccountVault,
   signInLocalAccount,
-  type LocalAccountSummary,
-  type LocalCardGain,
-  type LocalSessionUser,
 } from "./localAuth";
-import { readStorage } from "./storage";
 import type { CollectionState } from "../types";
 
 export type SyncStatus = "idle" | "syncing" | "synced" | "error";
 
 interface AuthContextValue {
-  user: User | null;
+  user: LocalAuthUser | null;
   localUser: LocalSessionUser | null;
   localAccounts: LocalAccountSummary[];
   localCardGains: LocalCardGain[];
@@ -63,7 +54,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user] = useState<LocalAuthUser | null>(null);
   const [localUser, setLocalUser] = useState<LocalSessionUser | null>(null);
   const [localAccounts, setLocalAccounts] = useState<LocalAccountSummary[]>(() =>
     listLocalAccounts()
@@ -71,11 +62,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [localCardGains, setLocalCardGains] = useState<LocalCardGain[]>(() =>
     readLocalCardGains()
   );
-  const [authReady, setAuthReady] = useState(false);
-  const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
+  const [authReady] = useState(true);
+  const [syncStatus] = useState<SyncStatus>("idle");
   const [authError, setAuthError] = useState<string | null>(null);
   const [cardGains, setCardGains] = useState<SavedCardGain[]>([]);
-  const [loadingGains, setLoadingGains] = useState(false);
+  const [loadingGains] = useState(false);
 
   const refreshLocalMeta = useCallback(() => {
     setLocalAccounts(listLocalAccounts());
@@ -116,83 +107,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("arcana:store-change", onStoreChange);
   }, [localUser, refreshLocalMeta]);
 
-  const loadGains = useCallback(async () => {
-    if (!auth.currentUser) {
-      setCardGains([]);
-      return;
-    }
-    setLoadingGains(true);
-    try {
-      const items = await fetchCardGainsHistory(50);
-      setCardGains(items);
-    } catch {
-      // Errors are logged via handleFirestoreError
-    } finally {
-      setLoadingGains(false);
-    }
-  }, []);
-
   const refreshCloudData = useCallback(async () => {
-    if (!auth.currentUser) return;
-    setSyncStatus("syncing");
-    setAuthError(null);
-    try {
-      const localState = {
-        ...DEFAULT_COLLECTION,
-        ...readStorage<CollectionState>("collection", DEFAULT_COLLECTION),
-      };
-      await syncCollectionOnSignIn(localState);
-      await loadGains();
-      setSyncStatus("synced");
-    } catch {
-      setSyncStatus("error");
-      setAuthError("Could not sync with cloud right now. Your cards are still saved locally.");
-    }
-  }, [loadGains]);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
-      setUser(nextUser);
-      setAuthReady(true);
-      if (nextUser) {
-        void (async () => {
-          setSyncStatus("syncing");
-          setAuthError(null);
-          try {
-            const localState = {
-              ...DEFAULT_COLLECTION,
-              ...readStorage<CollectionState>("collection", DEFAULT_COLLECTION),
-            };
-            await syncCollectionOnSignIn(localState);
-            await loadGains();
-            setSyncStatus("synced");
-          } catch {
-            setSyncStatus("error");
-          }
-        })();
-      } else {
-        setCardGains([]);
-        setSyncStatus("idle");
-      }
-    });
-    return unsubscribe;
-  }, [loadGains]);
+    return;
+  }, []);
 
   const clearAuthError = useCallback(() => {
     setAuthError(null);
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
-    setAuthError(null);
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-      const message =
-        error instanceof Error && error.message.includes("popup-closed")
-          ? "Sign-in was canceled."
-          : "Unable to sign in with Google right now. Please try again.";
-      setAuthError(message);
-    }
+    setAuthError("It's only a placeholder, Google login is not possible.");
   }, []);
 
   const registerLocal = useCallback(
@@ -289,15 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
       setLocalUser(null);
     }
-    if (auth.currentUser) {
-      try {
-        await signOut(auth);
-      } catch {
-        setAuthError("Could not sign out right now. Please try again.");
-      }
-    }
     setCardGains([]);
-    setSyncStatus("idle");
   }, [localUser]);
 
   return (

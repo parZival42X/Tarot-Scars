@@ -1,13 +1,9 @@
-import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-import firebaseConfig from "../../firebase-applet-config.json";
-
-export const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: "select_account" });
+export interface LocalAuthUser {
+  uid: string;
+  displayName: string | null;
+  email: string | null;
+  photoURL: string | null;
+}
 
 export enum OperationType {
   CREATE = "create",
@@ -38,7 +34,8 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-// Cloud database access is intentionally disabled (deny-all rules).
+// Cloud database access is intentionally disabled (deny-all rules) and the
+// Firebase SDK is excluded from production builds to keep the bundle small.
 export async function testConnection(): Promise<void> {
   return;
 }
