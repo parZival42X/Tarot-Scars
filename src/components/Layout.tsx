@@ -204,6 +204,18 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
             >
               MIT notices
             </a>
+            <a
+              href={`${import.meta.env.BASE_URL}privacy.html`}
+              className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-foreground"
+            >
+              Privacy Policy
+            </a>
+            <a
+              href={`${import.meta.env.BASE_URL}terms.html`}
+              className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-foreground"
+            >
+              Terms (HTML)
+            </a>
           </p>
         </div>
       </footer>

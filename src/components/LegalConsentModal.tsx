@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Bell, HardDrive, ShieldCheck } from "lucide-react";
 import {
   GOOGLE_APPLE_INDEPENDENCE_NOTICE,
+  LEGAL_EFFECTIVE_DATE,
   LEGAL_VERSION,
   PRIVACY_REGIONS,
   type PrivacyRegionId,
@@ -230,7 +231,7 @@ export function LegalConsentModal({
               className="mt-0.5 h-4 w-4 shrink-0 accent-[#c99b52]"
             />
             <span>
-              I understand this app is for entertainment and reflection only, keeps data locally on my device, and I agree to the Terms / EULA (v{LEGAL_VERSION}).
+              I understand this app is for entertainment and reflection only, keeps data locally on my device, and I agree to the Terms / EULA (v{LEGAL_VERSION}, effective {LEGAL_EFFECTIVE_DATE}).
             </span>
           </label>
 

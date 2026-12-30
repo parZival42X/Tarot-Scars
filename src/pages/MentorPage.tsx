@@ -185,6 +185,9 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
               ))}
             </ul>
           ) : null}
+          <p className="border-t border-white/[0.08] pt-3 text-[11px] leading-relaxed text-muted-foreground">
+            AI-generated for reflection and entertainment only — not medical, legal, or financial advice. In distress? Call or text 988 (US/Canada) or visit findahelpline.com.
+          </p>
         </section>
       ) : null}
 

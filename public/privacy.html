@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tarot Scars — Privacy Policy</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        background: #0d0a1a;
+        color: #f3eff9;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.65;
+      }
+      main {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+      }
+      h1, h2 { color: #e3c88b; font-weight: 600; line-height: 1.25; }
+      h1 { font-size: 2rem; margin-bottom: 0.4rem; }
+      h2 { font-size: 1.2rem; margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.25rem; }
+      p, li { color: #d1cbe0; font-size: 0.95rem; }
+      a { color: #e3c88b; }
+      .meta { color: #a89fc0; font-size: 0.85rem; margin-bottom: 1.5rem; }
+      .nav { margin-top: 2rem; font-size: 0.88rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tarot Scars — Privacy Policy</h1>
+      <p class="meta">Version 2026.2 · Effective Date: December 30, 2026</p>
+
+      <p>
+        Tarot Scars is designed as a local-first tarot journal and deck archive.
+        All user profiles, card collections, journal entries, deck bonds, Pathway quiz results,
+        local community posts, and preferences remain strictly on your device.
+      </p>
+
+      <h2>1. Data Collected &amp; Cloud Database Lock</h2>
+      <p>
+        No personal information, accounts, email addresses, photos, contacts, location data, or
+        usage analytics are collected or accessible to the app creator. The cloud database rules
+        unconditionally deny all reads and writes (<code>allow read, write: if false</code>), and
+        all cloud sync features are disabled.
+      </p>
+
+      <h2>2. Cookies &amp; Device Storage</h2>
+      <ul>
+        <li><strong>localStorage (<code>arcana:*</code>):</strong> Stores local app data until you clear device storage or uninstall.</li>
+        <li><strong>sessionStorage (<code>arcana:splash-seen</code>):</strong> Tracks splash screen playback for the current tab session only.</li>
+        <li><strong>Cookies &amp; trackers:</strong> None. Zero advertising cookies, analytics scripts, or cross-site trackers.</li>
+      </ul>
+
+      <h2>3. Optional Live Gypsy AI Reading</h2>
+      <p>
+        If you choose to use the optional once-per-day live Gypsy AI feature, your prompt is sent
+        transiently over HTTPS to generate a reply (<code>store: false</code>). Questions, replies,
+        and card spreads are not retained on the server; only a one-way SHA-256 daily-limit hash is
+        held in server memory to enforce the once-per-day cap. The Offline guide operates 100% locally.
+        Please do not include sensitive personal, medical, legal, or financial details in AI prompts.
+      </p>
+
+      <h2>4. OS Permissions</h2>
+      <p>
+        Tarot Scars never requests Camera, Microphone, Location, Contacts, Photos/Media, Phone/SMS,
+        or Bluetooth permissions. Optional <strong>Notifications</strong> and
+        <strong>Persistent local storage</strong> prompts are triggered only by explicit user action.
+      </p>
+
+      <h2>5. Regional Rights &amp; Age Notice</h2>
+      <p>
+        Because no remote user records are collected, Tarot Scars aligns with data-minimization
+        principles under CCPA/CPRA, CalOPPA, EU/UK GDPR, PIPEDA, Australia&apos;s Privacy Act (APPs),
+        and Brazil&apos;s LGPD. You may access, edit, or delete all local records anytime via
+        <strong>Profile → Reset device data</strong>. This app is intended for ages 13+ (16+ where
+        required by local law) and is not directed to children under 13.
+      </p>
+
+      <h2>6. Google Play &amp; Apple App Store Independence</h2>
+      <p>
+        This application is independently created and published. It is not affiliated with, sponsored
+        by, endorsed by, or operated by Google LLC or Apple Inc. Standalone web builds and sideloaded
+        Android APK builds are not distributed through Google Play or the Apple App Store. If ever
+        distributed through an official store channel, applicable store agreements and local laws
+        govern that distribution.
+      </p>
+
+      <h2>7. Inquiries</h2>
+      <p>
+        Because no personal accounts or emails are stored on creator servers, privacy access and
+        deletion requests are handled directly on your device. For formal legal or privacy inquiries,
+        please contact the maintainer through the official repository or distribution page where you
+        obtained this app.
+      </p>
+
+      <div class="nav">
+        <a href="./terms.html">Terms / EULA</a>
+        <a href="./#/legal">Open in-app Legal Center</a>
+        <a href="./">Return to Tarot Scars</a>
+      </div>
+    </main>
+  </body>
+</html>

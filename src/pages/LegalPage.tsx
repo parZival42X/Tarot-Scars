@@ -9,11 +9,20 @@ import {
   Shield,
 } from "lucide-react";
 import {
+  ACCESSIBILITY_STATEMENT,
+  ADDITIONAL_OSS_LICENSES,
+  AI_CONTENT_DISCLOSURE,
   APPLE_APP_PRIVACY,
+  ARTWORK_AND_CONTENT_CREDITS,
+  COMMUNITY_LOCAL_ONLY_NOTICE,
+  CONTACT_AND_TAKEDOWN_NOTE,
+  COOKIE_AND_STORAGE_SUMMARY,
   COPYRIGHT_HEADER,
+  CRISIS_SUPPORT_NOTICE,
   EULA_SECTIONS,
   GOOGLE_APPLE_INDEPENDENCE_NOTICE,
   GOOGLE_PLAY_DATA_SAFETY,
+  LEGAL_EFFECTIVE_DATE,
   LEGAL_VERSION,
   LOTM_DISCLAIMER,
   MIT_LICENSE_TEXT,
@@ -189,13 +198,29 @@ export function LegalPage({
           Back to profile
         </button>
         <div className="space-y-1.5">
-          <p className="eyebrow">Compliance &amp; transparency · v{LEGAL_VERSION}</p>
+          <p className="eyebrow">
+            Compliance &amp; transparency · v{LEGAL_VERSION} · Effective {LEGAL_EFFECTIVE_DATE}
+          </p>
           <h1 className="font-display text-3xl leading-tight text-foreground sm:text-4xl">
             Legal, Privacy &amp; Permissions
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
             Review real device permission controls, local privacy laws, ready-to-paste Google Play &amp; Apple App Privacy disclosures, Terms / EULA, platform independence notices, and MIT / open-source attributions.
           </p>
+          <div className="flex flex-wrap gap-4 pt-1 text-xs">
+            <a
+              href={`${base}privacy.html`}
+              className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
+            >
+              Standalone Privacy Policy (HTML)
+            </a>
+            <a
+              href={`${base}terms.html`}
+              className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
+            >
+              Standalone Terms / EULA (HTML)
+            </a>
+          </div>
         </div>
       </header>
 
@@ -496,6 +521,63 @@ export function LegalPage({
                 ))}
               </ul>
             </div>
+
+            <div className="space-y-3 border-t border-white/[0.08] pt-4">
+              <h3 className="font-display text-xl text-foreground">
+                Cookies &amp; device storage disclosure
+              </h3>
+              <div className="divide-y divide-white/[0.07] rounded-2xl border border-white/[0.08] bg-black/15">
+                {COOKIE_AND_STORAGE_SUMMARY.map((item) => (
+                  <div
+                    key={item.key}
+                    className="grid gap-1 px-4 py-3 sm:grid-cols-[210px_1fr] sm:gap-4"
+                  >
+                    <div>
+                      <p className="text-xs font-medium text-foreground">{item.key}</p>
+                      <p className="text-[11px] text-primary">{item.duration}</p>
+                    </div>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {item.purpose}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-4 border-t border-white/[0.08] pt-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-medium text-foreground">
+                  AI-generated content disclosure
+                </h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {AI_CONTENT_DISCLOSURE}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-medium text-foreground">
+                  Community board local-only notice
+                </h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {COMMUNITY_LOCAL_ONLY_NOTICE}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-medium text-foreground">
+                  Well-being &amp; crisis support
+                </h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {CRISIS_SUPPORT_NOTICE}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-medium text-foreground">
+                  Accessibility statement
+                </h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {ACCESSIBILITY_STATEMENT}
+                </p>
+              </div>
+            </div>
           </section>
         </div>
       ) : null}
@@ -632,6 +714,15 @@ export function LegalPage({
                 </article>
               ))}
             </div>
+
+            <div className="space-y-3 border-t border-white/[0.08] pt-4">
+              <h3 className="font-display text-xl text-foreground">
+                Privacy &amp; takedown inquiries
+              </h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {CONTACT_AND_TAKEDOWN_NOTE}
+              </p>
+            </div>
           </section>
         </div>
       ) : null}
@@ -655,6 +746,27 @@ export function LegalPage({
 
             <div className="space-y-2 border-t border-white/[0.08] pt-4">
               <h3 className="font-display text-xl text-foreground">
+                Artwork &amp; public-domain credits
+              </h3>
+              <div className="divide-y divide-white/[0.07] rounded-2xl border border-white/[0.08] bg-black/15">
+                {ARTWORK_AND_CONTENT_CREDITS.map((credit) => (
+                  <div
+                    key={credit.collection}
+                    className="grid gap-1 px-4 py-2.5 sm:grid-cols-[240px_1fr] sm:items-center sm:gap-4"
+                  >
+                    <span className="text-xs font-medium text-foreground">
+                      {credit.collection}
+                    </span>
+                    <span className="text-[11px] leading-relaxed text-muted-foreground">
+                      {credit.attribution}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2 border-t border-white/[0.08] pt-4">
+              <h3 className="font-display text-xl text-foreground">
                 Installed open-source packages
               </h3>
               <div className="divide-y divide-white/[0.07] rounded-2xl border border-white/[0.08] bg-black/15">
@@ -672,6 +784,20 @@ export function LegalPage({
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="space-y-4 border-t border-white/[0.08] pt-4">
+              <h3 className="font-display text-xl text-foreground">
+                Additional third-party license texts
+              </h3>
+              {ADDITIONAL_OSS_LICENSES.map((lic) => (
+                <div key={lic.name} className="space-y-2">
+                  <p className="text-xs font-medium text-foreground">{lic.name}</p>
+                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl border border-white/[0.08] bg-black/25 p-4 font-sans text-[11px] leading-relaxed text-muted-foreground">
+                    {lic.text}
+                  </pre>
+                </div>
+              ))}
             </div>
           </section>
         </div>

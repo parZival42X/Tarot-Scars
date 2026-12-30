@@ -110,7 +110,7 @@ export function CommunityPage() {
           Shared readings
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Post what the cards brought up today. Sample reflections are included; new posts are saved locally on this device.
+          Record what the cards brought up today. Sample reflections are included; new posts stay strictly on this device and are not published to other users.
         </p>
       </header>
 
