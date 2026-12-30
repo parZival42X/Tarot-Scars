@@ -28,10 +28,12 @@ import {
   clearLegalConsent,
   getNotificationPermissionState,
   getPersistentStorageState,
+  NOTIFICATION_ICON_ASSETS,
   readLegalConsent,
   requestNotificationPermission,
   requestPersistentStorage,
   saveLegalConsent,
+  sendTestNotification,
   type OsNotificationState,
   type PersistentStorageState,
 } from "../lib/permissions";
@@ -80,6 +82,8 @@ export function LegalPage({
   const [busyNotif, setBusyNotif] = useState(false);
   const [busyPersist, setBusyPersist] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [testSent, setTestSent] = useState(false);
+  const base = import.meta.env.BASE_URL || "./";
 
   useEffect(() => {
     setTab(normalizeTab(initialTab));
@@ -261,20 +265,36 @@ export function LegalPage({
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={busyNotif || notifState === "granted" || notifState === "unsupported"}
-                  onClick={() => void handleRequestNotifications()}
-                  className="w-fit whitespace-nowrap rounded-full border border-primary/40 px-4 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-45"
-                >
-                  {busyNotif
-                    ? "Requesting..."
-                    : notifState === "granted"
-                    ? "Permission granted"
-                    : notifState === "denied"
-                    ? "Manage in OS settings"
-                    : "Request OS prompt"}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={busyNotif || notifState === "granted" || notifState === "unsupported"}
+                    onClick={() => void handleRequestNotifications()}
+                    className="w-fit whitespace-nowrap rounded-full border border-primary/40 px-4 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-45"
+                  >
+                    {busyNotif
+                      ? "Requesting..."
+                      : notifState === "granted"
+                      ? "Permission granted"
+                      : notifState === "denied"
+                      ? "Manage in OS settings"
+                      : "Request OS prompt"}
+                  </button>
+                  {notifState === "granted" ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (sendTestNotification()) {
+                          setTestSent(true);
+                          window.setTimeout(() => setTestSent(false), 2400);
+                        }
+                      }}
+                      className="w-fit whitespace-nowrap rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.06]"
+                    >
+                      {testSent ? "Notification sent" : "Test notification"}
+                    </button>
+                  ) : null}
+                </div>
               </div>
 
               <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
@@ -309,6 +329,102 @@ export function LegalPage({
                     ? "Storage protected"
                     : "Request persistent storage"}
                 </button>
+              </div>
+            </div>
+
+            <div className="space-y-3 border-t border-white/[0.08] pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-medium text-foreground">
+                    Notification bar icon preview
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Monochrome white-on-transparent status-bar silhouette bundled for web notifications and Android densities (24–96 px).
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={`${base}${NOTIFICATION_ICON_ASSETS.svg}`}
+                    download="ic_stat_tarot_scars.svg"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.06]"
+                  >
+                    <Download className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    SVG
+                  </a>
+                  <a
+                    href={`${base}${NOTIFICATION_ICON_ASSETS.badge96}`}
+                    download="ic_stat_tarot_scars.png"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-primary/40 px-3.5 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                  >
+                    <Download className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    PNG (96px)
+                  </a>
+                </div>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-[0.85fr_1.15fr]">
+                <div className="flex flex-col justify-center gap-2 rounded-2xl border border-white/[0.08] bg-[#0b0916] px-4 py-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-foreground/90">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium tabular-nums">9:41</span>
+                      <img
+                        src={`${base}${NOTIFICATION_ICON_ASSETS.androidMdpi}`}
+                        alt="Tarot Scars status bar icon"
+                        width={16}
+                        height={16}
+                        className="h-4 w-4 object-contain"
+                      />
+                    </div>
+                    <span className="text-[10px] text-muted-foreground">Status bar (16–24px)</span>
+                  </div>
+                  <div className="flex items-center gap-3 border-t border-white/[0.07] pt-2.5">
+                    <img
+                      src={`${base}${NOTIFICATION_ICON_ASSETS.androidXhdpi}`}
+                      alt="Tarot Scars 48px monochrome badge"
+                      width={32}
+                      height={32}
+                      className="h-8 w-8 object-contain"
+                    />
+                    <img
+                      src={`${base}${NOTIFICATION_ICON_ASSETS.badge96}`}
+                      alt="Tarot Scars 96px monochrome badge"
+                      width={44}
+                      height={44}
+                      className="h-11 w-11 object-contain"
+                    />
+                    <span className="text-[11px] leading-snug text-muted-foreground">
+                      White-on-transparent silhouette stays crisp across Android &amp; web bars.
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3.5 rounded-2xl border border-white/[0.08] bg-[#161229] p-4">
+                  <img
+                    src={`${base}${NOTIFICATION_ICON_ASSETS.icon192}`}
+                    alt="Tarot Scars notification icon"
+                    width={44}
+                    height={44}
+                    className="h-11 w-11 shrink-0 rounded-xl border border-primary/25 object-cover"
+                  />
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <img
+                        src={`${base}${NOTIFICATION_ICON_ASSETS.androidMdpi}`}
+                        alt=""
+                        width={14}
+                        height={14}
+                        className="h-3.5 w-3.5 object-contain opacity-90"
+                      />
+                      <span>Tarot Scars · now</span>
+                    </div>
+                    <p className="truncate text-xs font-medium text-foreground">
+                      Your daily card is ready to draw
+                    </p>
+                    <p className="truncate text-[11px] text-muted-foreground">
+                      Open Tarot Scars to reveal today&apos;s Major Arcana reflection.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="512" height="512">
+  <rect width="96" height="96" rx="22" fill="#15112b" />
+  <defs>
+    <mask id="cut-center-gold">
+      <rect width="96" height="96" fill="white" />
+      <circle cx="48" cy="48" r="4.4" fill="black" />
+    </mask>
+  </defs>
+  <rect x="22" y="10" width="52" height="76" rx="8" ry="8" fill="none" stroke="#e3c88b" stroke-width="6" />
+  <g mask="url(#cut-center-gold)">
+    <circle cx="48" cy="48" r="12" fill="none" stroke="#e3c88b" stroke-width="4.5" />
+    <path d="M48 19 L52 43.4 L69 48 L52 52.6 L48 77 L44 52.6 L27 48 L44 43.4 Z" fill="#e3c88b" />
+  </g>
+</svg>

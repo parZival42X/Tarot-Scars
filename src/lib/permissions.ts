@@ -78,6 +78,39 @@ export async function getPersistentStorageState(): Promise<PersistentStorageStat
   }
 }
 
+export const NOTIFICATION_ICON_ASSETS = {
+  svg: "icons/notification-icon.svg",
+  badge96: "icons/notification-badge-96.png",
+  icon192: "icons/notification-icon-192.png",
+  androidMdpi: "icons/android/drawable-mdpi/ic_stat_tarot_scars.png",
+  androidHdpi: "icons/android/drawable-hdpi/ic_stat_tarot_scars.png",
+  androidXhdpi: "icons/android/drawable-xhdpi/ic_stat_tarot_scars.png",
+  androidXxhdpi: "icons/android/drawable-xxhdpi/ic_stat_tarot_scars.png",
+  androidXxxhdpi: "icons/android/drawable-xxxhdpi/ic_stat_tarot_scars.png",
+} as const;
+
+export function sendTestNotification(): boolean {
+  if (
+    typeof window === "undefined" ||
+    !("Notification" in window) ||
+    window.Notification.permission !== "granted"
+  ) {
+    return false;
+  }
+  const base = import.meta.env.BASE_URL || "./";
+  try {
+    new window.Notification("Tarot Scars", {
+      body: "Your daily card is ready to draw.",
+      icon: `${base}${NOTIFICATION_ICON_ASSETS.icon192}`,
+      badge: `${base}${NOTIFICATION_ICON_ASSETS.badge96}`,
+      tag: "tarot-scars-preview",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function requestPersistentStorage(): Promise<PersistentStorageState> {
   if (
     typeof navigator === "undefined" ||
