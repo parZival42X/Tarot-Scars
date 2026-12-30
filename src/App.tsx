@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Layout } from "./components/Layout";
+import { LegalConsentModal } from "./components/LegalConsentModal";
 import {
   PATHWAYS_GIF_SRC,
   PathwaysTransition,
@@ -15,6 +16,7 @@ import { DeckDetailPage } from "./pages/DeckDetailPage";
 import { DeckInterviewPage } from "./pages/DeckInterviewPage";
 import { HomePage } from "./pages/HomePage";
 import { JournalDetailPage } from "./pages/JournalDetailPage";
+import { LegalPage } from "./pages/LegalPage";
 import { LoreDetailPage } from "./pages/LoreDetailPage";
 import { LorePage } from "./pages/LorePage";
 import { MentorPage } from "./pages/MentorPage";
@@ -51,6 +53,8 @@ export default function App() {
   const [pathwaysActivation, setPathwaysActivation] = useState<number | null>(
     null
   );
+  const [splashDone, setSplashDone] = useState(false);
+  const [forceConsentOpen, setForceConsentOpen] = useState(false);
   const activationSeqRef = useRef(0);
 
   useEffect(() => {
@@ -75,6 +79,18 @@ export default function App() {
 
   const closePathwaysTransition = useCallback(() => {
     setPathwaysActivation(null);
+  }, []);
+
+  const handleSplashDone = useCallback(() => {
+    setSplashDone(true);
+  }, []);
+
+  const handleReopenConsent = useCallback(() => {
+    setForceConsentOpen(true);
+  }, []);
+
+  const handleCloseForcedConsent = useCallback(() => {
+    setForceConsentOpen(false);
   }, []);
 
   const navigate = useCallback((to: string) => {
@@ -107,6 +123,15 @@ export default function App() {
       );
     }
     if (path === "/profile") return <ProfilePage navigate={navigate} />;
+    if (path === "/legal") {
+      return (
+        <LegalPage
+          initialTab={query.get("tab")}
+          navigate={navigate}
+          onReopenConsent={handleReopenConsent}
+        />
+      );
+    }
     if (path === "/profile/collection") {
       return <CollectionPage navigate={navigate} />;
     }
@@ -164,7 +189,14 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <SplashScreen />
+        <SplashScreen onDone={handleSplashDone} />
+        <LegalConsentModal
+          ready={splashDone}
+          suppressed={route.path === "/legal"}
+          forceOpen={forceConsentOpen}
+          onCloseForced={handleCloseForcedConsent}
+          navigate={navigate}
+        />
         {pathwaysActivation !== null ? (
           <PathwaysTransition
             key={pathwaysActivation}

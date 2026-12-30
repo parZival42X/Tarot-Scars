@@ -4,7 +4,7 @@ const SESSION_KEY = "arcana:splash-seen";
 const DISPLAY_MS = 2400;
 const FADE_MS = 350;
 
-export function SplashScreen() {
+export function SplashScreen({ onDone }: { onDone?: () => void } = {}) {
   const [visible, setVisible] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -24,11 +24,15 @@ export function SplashScreen() {
     }
     window.setTimeout(() => {
       setVisible(false);
+      onDone?.();
     }, FADE_MS);
   };
 
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      onDone?.();
+      return;
+    }
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;

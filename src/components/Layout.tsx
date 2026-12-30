@@ -160,19 +160,49 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
         </div>
         <div className="max-w-4xl space-y-1.5 border-t border-white/[0.05] pt-3 text-[11px] leading-relaxed text-muted-foreground/80">
           <p>
-            Legal notice: This app is not affiliated with the creators of THE LORD OF THE MYSTERIES franchise and is in no way making profit on this app. It is a fun build concept and is not remaking anyone&apos;s current or past projects. Made strictly with AI and edited from similar services (2025).
+            Legal notice: This app is not affiliated with the creators of THE LORD OF THE MYSTERIES franchise and is in no way making profit on this app. It is a fun build concept and is not remaking anyone&apos;s current or past projects. Made strictly with AI and edited from similar services (2025). Independent build — not affiliated with, endorsed by, or subject to Google Play or Apple App Store curation or product rights.
           </p>
-          <p>
-            Copyright (c) 2026 Steven Thorpe. All rights reserved. Third-party open-source components remain under their respective MIT License terms.{" "}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>Copyright (c) 2026 Steven Thorpe. All rights reserved.</span>
             <a
-              href="#/profile"
+              href="#/legal"
               onClick={(e) => {
                 e.preventDefault();
-                navigate("/profile");
+                navigate("/legal");
               }}
               className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-foreground"
             >
-              Read full legal notice
+              Permissions &amp; local laws
+            </a>
+            <a
+              href="#/legal?tab=store"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/legal?tab=store");
+              }}
+              className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-foreground"
+            >
+              Store privacy forms
+            </a>
+            <a
+              href="#/legal?tab=eula"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/legal?tab=eula");
+              }}
+              className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-foreground"
+            >
+              Terms / EULA
+            </a>
+            <a
+              href="#/legal?tab=mit"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/legal?tab=mit");
+              }}
+              className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-foreground"
+            >
+              MIT notices
             </a>
           </p>
         </div>

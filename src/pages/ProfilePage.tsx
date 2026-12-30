@@ -815,6 +815,45 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
         </p>
 
         <div className="space-y-2 border-t border-white/[0.08] pt-4 text-xs leading-relaxed text-muted-foreground">
+          <p className="font-medium text-foreground">
+            Google &amp; Apple independence
+          </p>
+          <p>
+            This application is independently created and published. It is not affiliated with, sponsored by, endorsed by, or operated by Google LLC or Apple Inc. Standalone web builds and sideloaded Android APK builds are not distributed through Google Play or the Apple App Store and are not presented as products subject to Google Play or Apple App Store curation, ownership, or brand rights.
+          </p>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => navigate("/legal")}
+              className="whitespace-nowrap rounded-full border border-primary/40 px-4 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+            >
+              OS permissions &amp; local laws
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/legal?tab=store")}
+              className="whitespace-nowrap rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.06]"
+            >
+              Store privacy forms
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/legal?tab=eula")}
+              className="whitespace-nowrap rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.06]"
+            >
+              Terms / EULA
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/legal?tab=mit")}
+              className="whitespace-nowrap rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.06]"
+            >
+              MIT &amp; OSS notices
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2 border-t border-white/[0.08] pt-4 text-xs leading-relaxed text-muted-foreground">
           <p className="font-medium text-foreground">Privacy &amp; data access</p>
           <p>
             No personal information, local accounts, card collections, journal entries, or readings are collected or stored in any cloud database accessible to the app creator. The cloud database is locked to reject all reads and writes, so everything you save stays strictly on this device.
