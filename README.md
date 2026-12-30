@@ -50,10 +50,11 @@ Open `http://localhost:3000`.
 │   ├── lore/                      # 44 bundled RWS & Marseille card JPEGs
 │   └── manifest.webmanifest       # Web app manifest referencing the app icon
 ├── releases/
-│   ├── tarot-scars-v1.5.apk       # Latest installable Android APK (v1.5, debug-signed)
-│   ├── tarot-scars-v1.4.apk       # Previous Android APK archive (v1.4, debug-signed)
-│   ├── tarot-scars-v1.3.apk       # Earlier Android APK archive (v1.3, debug-signed)
-│   └── tarot-scars-v1.2.apk       # Earlier Android APK archive (v1.2, debug-signed)
+│   ├── tarot-scars-v1.6.apk       # Latest installable Android APK (v1.6, debug-signed)
+│   ├── tarot-scars-v1.5.apk       # Previous APK archive (legacy legal notices)
+│   ├── tarot-scars-v1.4.apk       # Previous APK archive (legacy legal notices)
+│   ├── tarot-scars-v1.3.apk       # Earlier APK archive (legacy legal notices)
+│   └── tarot-scars-v1.2.apk       # Earlier APK archive (legacy legal notices)
 ├── scripts/
 │   └── install-android-sdk.sh     # Portable JDK 21 & Android SDK installer (no sudo)
 ├── src/
@@ -86,10 +87,13 @@ The app uses hash routing (`#/reading`, `#/cards`, etc.) and `import.meta.env.BA
 
 Pre-built, verified Android APKs (`com.tarotscars.app`, API 23–35) are included directly in the repository:
 
-- **Latest:** **[Download `tarot-scars-v1.5.apk`](./releases/tarot-scars-v1.5.apk)** (v1.5, ~25 MB, debug-signed — adds offline local username/password accounts with per-profile card gains logs and locks card info and lore until collected)
-- **Previous:** **[Download `tarot-scars-v1.4.apk`](./releases/tarot-scars-v1.4.apk)** (v1.4, ~25 MB, debug-signed — adds the animated Pathways cosmic-hall transition GIF and once-per-day 3-stage Gypsy AI reading pipeline with unlimited Offline guide)
-- **Earlier:** **[Download `tarot-scars-v1.3.apk`](./releases/tarot-scars-v1.3.apk)** (v1.3, ~23 MB, debug-signed — includes Gypsy AI reading panel & live chat with Offline guide toggle, full 88-card artwork, Google sign-in, and reorganized layout)
-- **Archive:** **[Download `tarot-scars-v1.2.apk`](./releases/tarot-scars-v1.2.apk)** (v1.2, ~23 MB, debug-signed — prior build preserved for rollback)
+> **Legal Notice Conflict Warning:** Previous APK versions (`v1.5` and earlier) are kept strictly for archive/reference purposes and **will have conflict issues because of legal notice updates** (they do not include the v2026.2 Terms/EULA, consent prompt, locked-down privacy policy, Store Privacy Forms, Google/Apple independence notice, AI/crisis notices, or updated MIT/OSS license attributions). For current use, please install **v1.6**.
+
+- **Latest:** **[Download `tarot-scars-v1.6.apk`](./releases/tarot-scars-v1.6.apk)** (v1.6, `versionCode 7`, debug-signed — adds v2026.2 legal/EULA & OS permissions center, locked-down zero-collection privacy rules, standalone `privacy.html` & `terms.html`, monochrome notification bar icon `ic_stat_tarot_scars`, Profile **Settings** for themes/backgrounds/avatars, and **Contact us** tab)
+- **Previous (legacy notices — may conflict):** **[Download `tarot-scars-v1.5.apk`](./releases/tarot-scars-v1.5.apk)** (v1.5, ~25 MB, debug-signed — offline local username/password accounts and locked card/lore discovery; predates v2026.2 legal updates)
+- **Previous (legacy notices — may conflict):** **[Download `tarot-scars-v1.4.apk`](./releases/tarot-scars-v1.4.apk)** (v1.4, ~25 MB, debug-signed — animated Pathways cosmic-hall GIF and daily 3-stage Gypsy AI pipeline; predates v2026.2 legal updates)
+- **Earlier (legacy notices — may conflict):** **[Download `tarot-scars-v1.3.apk`](./releases/tarot-scars-v1.3.apk)** (v1.3, ~23 MB, debug-signed — Gypsy AI reading panel & full 88-card artwork; predates v2026.2 legal updates)
+- **Archive (legacy notices — may conflict):** **[Download `tarot-scars-v1.2.apk`](./releases/tarot-scars-v1.2.apk)** (v1.2, ~23 MB, debug-signed — prior build preserved for archive; predates v2026.2 legal updates)
 
 ### Automated GitHub Actions Builds
 

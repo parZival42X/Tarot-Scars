@@ -66,15 +66,25 @@ jobs:
             convert "$ICON" -resize "${fg}x${fg}" "$DIR/ic_launcher_foreground.png"
           done
 
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "$RES/drawable-$density"
+            if [ -f "public/icons/android/drawable-$density/ic_stat_tarot_scars.png" ]; then
+              cp "public/icons/android/drawable-$density/ic_stat_tarot_scars.png" "$RES/drawable-$density/ic_stat_tarot_scars.png"
+            fi
+          done
+
           if [ -f "$RES/values/ic_launcher_background.xml" ]; then
             sed -i 's|#.*<|#15112b<|g' "$RES/values/ic_launcher_background.xml"
           fi
+
+          sed -i 's/versionCode [0-9][0-9]*/versionCode 7/' android/app/build.gradle
+          sed -i 's/versionName "[^"]*"/versionName "1.6"/' android/app/build.gradle
 
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew :app:assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../tarot-scars.apk
 
       - name: Upload APK artifact
@@ -88,11 +98,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
-          name: Tarot Scars — Android APK
+          name: Tarot Scars — Android APK (v1.6)
           body: |
-            Automated Android APK build of **Tarot Scars** powered by Capacitor.
+            Automated Android APK build of **Tarot Scars v1.6** powered by Capacitor.
 
             Download `tarot-scars.apk` below to install on an Android device (you may need to allow installs from unknown sources for sideloaded debug APKs).
+
+            > **Important notice:** Previous APK releases (`v1.5` and earlier) are preserved for archive reference only and **will have conflict issues because they predate the v2026.2 legal notice updates** (privacy lockdown, Terms / EULA, Store Privacy Forms, Google/Apple independence notice, MIT/OSS attributions, and consent prompt). Please install **v1.6**.
           files: tarot-scars.apk
           draft: false
           prerelease: false
