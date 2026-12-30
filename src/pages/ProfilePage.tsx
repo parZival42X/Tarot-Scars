@@ -814,6 +814,16 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
           franchise and is in no way making profit from this app. It is a fun build concept and is not remaking anyone&apos;s current or past projects. Made strictly with AI and edited from similar services (2025).
         </p>
 
+        <div className="space-y-2 border-t border-white/[0.08] pt-4 text-xs leading-relaxed text-muted-foreground">
+          <p className="font-medium text-foreground">Privacy &amp; data access</p>
+          <p>
+            No personal information, local accounts, card collections, journal entries, or readings are collected or stored in any cloud database accessible to the app creator. The cloud database is locked to reject all reads and writes, so everything you save stays strictly on this device.
+          </p>
+          <p>
+            If you request the optional daily live Gypsy AI interpretation, your question is sent transiently to generate the reply without saving it, and the server keeps only a one-way daily-limit hash in memory to enforce the once-per-day quota.
+          </p>
+        </div>
+
         <div className="space-y-3 border-t border-white/[0.08] pt-4 text-xs leading-relaxed text-muted-foreground">
           <p className="font-medium text-foreground">
             Copyright (c) 2026 Steven Thorpe. All rights reserved.

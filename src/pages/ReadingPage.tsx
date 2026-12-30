@@ -27,6 +27,7 @@ import {
   checkGypsyDailyStatus,
   getLocalDailyGypsyReading,
   GypsyDailyLimitError,
+  isGypsyUsedTodayLocal,
   requestGypsySpreadReading,
   type DailyGypsyReading,
 } from "../lib/gypsyAi";
@@ -57,6 +58,9 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
   const [dailyGypsy, setDailyGypsy] = useState<DailyGypsyReading | null>(() =>
     getLocalDailyGypsyReading()
   );
+  const [gypsyUsedToday, setGypsyUsedToday] = useState<boolean>(() =>
+    isGypsyUsedTodayLocal()
+  );
   const [gypsyError, setGypsyError] = useState<string | null>(null);
 
   const bondLevel = getBondLevel(collectionState, deckId);
@@ -79,14 +83,17 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
     setSavedReading(null);
     setReward(null);
     setGypsyError(null);
-    void checkGypsyDailyStatus().then((existing) => {
-      if (existing) setDailyGypsy(existing);
+    void checkGypsyDailyStatus().then((status) => {
+      if (status.usedToday) {
+        setGypsyUsedToday(true);
+        if (status.reading) setDailyGypsy(status.reading);
+      }
     });
     setStage("draw");
   }
 
   async function handleGypsyReading() {
-    if (!savedReading || picked.length === 0 || gypsyLoading || dailyGypsy) return;
+    if (!savedReading || picked.length === 0 || gypsyLoading || gypsyUsedToday) return;
     setGypsyLoading(true);
     setGypsyError(null);
     try {
@@ -104,8 +111,10 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
         })),
       });
       setDailyGypsy(record);
+      setGypsyUsedToday(true);
     } catch (error) {
       if (error instanceof GypsyDailyLimitError) {
+        setGypsyUsedToday(true);
         if (error.reading) setDailyGypsy(error.reading);
         setGypsyError(error.message);
       } else {
@@ -432,7 +441,7 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="space-y-1">
                 <p className="eyebrow tabular-nums">
-                  {dailyGypsy
+                  {gypsyUsedToday
                     ? "Daily AI reading · 1 of 1 used today"
                     : "Daily AI reading · 1 available today"}
                 </p>
@@ -440,12 +449,12 @@ export function ReadingPage({ navigate }: ReadingPageProps) {
                   Gypsy AI interpretation
                 </h2>
                 <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
-                  {dailyGypsy
-                    ? "Your single daily Gypsy AI interpretation has been woven and saved. Return tomorrow for a fresh reading, or continue exploring with the offline guide."
+                  {gypsyUsedToday
+                    ? "Your single daily Gypsy AI interpretation has been used today. Return tomorrow for a fresh reading, or continue exploring with the offline guide."
                     : "Combines a seeded daily lens, traditional card pairings and domain rules, and live interpretation into one coherent reading."}
                 </p>
               </div>
-              {dailyGypsy ? (
+              {gypsyUsedToday ? (
                 <button
                   type="button"
                   onClick={() => navigate("/mentor")}

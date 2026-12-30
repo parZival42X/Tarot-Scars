@@ -70,14 +70,13 @@ async function startServer() {
   app.use(express.json({ limit: "64kb" }));
 
   // Check whether the caller has already received today's single Gypsy AI interpretation.
+  // Returns only a boolean flag; no questions or readings are stored on the server.
   app.get("/api/gypsy-reading/status", (req: Request, res: Response) => {
     const clientId = sanitizeClientId(req.header("x-gypsy-client-id") || req.query.clientId);
     const dayKey = sanitizeDayKey(req.query.dayKey);
-    const existing = dailyQuota.get(clientId, dayKey);
     res.json({
       dayKey,
-      usedToday: Boolean(existing),
-      reading: existing,
+      usedToday: dailyQuota.has(clientId, dayKey),
     });
   });
 
@@ -98,15 +97,13 @@ async function startServer() {
     const clientId = sanitizeClientId(req.header("x-gypsy-client-id") || body.clientId);
     const dayKey = sanitizeDayKey(body.dayKey);
 
-    // Enforce strictly one Gypsy AI interpretation per day per reader.
-    const existing = dailyQuota.get(clientId, dayKey);
-    if (existing) {
+    // Enforce strictly one Gypsy AI interpretation per day per hashed client key.
+    if (dailyQuota.has(clientId, dayKey)) {
       res.status(429).json({
         error:
           "You have already received your daily Gypsy AI interpretation. Return tomorrow for a new reading.",
         alreadyUsed: true,
         dayKey,
-        reading: existing,
       });
       return;
     }
@@ -198,7 +195,9 @@ async function startServer() {
         savedAt: new Date().toISOString(),
       };
 
-      dailyQuota.set(clientId, record);
+      // Record only the hashed daily-limit marker; return the reading directly
+      // to the user's device without keeping a copy on the server.
+      dailyQuota.markUsed(clientId, dayKey);
 
       res.json({
         reply,
@@ -208,8 +207,8 @@ async function startServer() {
         reading: record,
       });
     } catch (error) {
-      console.error("Gypsy AI request failed:", error);
       const { status, message } = getUpstreamErrorPayload(error);
+      console.error("Gypsy AI request failed (upstream status:", status, ")");
       res.status(status).json({ error: message });
     }
   });

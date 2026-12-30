@@ -357,27 +357,29 @@ export function buildPipelineAnalysis(input: {
 }
 
 export class DailyQuotaStore {
-  private entries = new Map<string, DailyReadingRecord>();
+  // Zero-retention quota ledger: maps a one-way SHA-256 hash of (clientId::dayKey)
+  // to the dayKey string only. No questions, replies, card spreads, or raw IDs are retained.
+  private entries = new Map<string, string>();
 
   private makeKey(clientId: string, dayKey: string): string {
-    return `${clientId}::${dayKey}`;
+    return createHash("sha256").update(`${clientId}::${dayKey}`).digest("hex");
   }
 
   private prune(activeDayKey: string): void {
     if (this.entries.size < 500) return;
-    for (const [k, v] of this.entries.entries()) {
-      if (v.dayKey !== activeDayKey) {
-        this.entries.delete(k);
+    for (const [hashedKey, storedDay] of this.entries.entries()) {
+      if (storedDay !== activeDayKey) {
+        this.entries.delete(hashedKey);
       }
     }
   }
 
-  get(clientId: string, dayKey: string): DailyReadingRecord | null {
-    return this.entries.get(this.makeKey(clientId, dayKey)) || null;
+  has(clientId: string, dayKey: string): boolean {
+    return this.entries.has(this.makeKey(clientId, dayKey));
   }
 
-  set(clientId: string, record: DailyReadingRecord): void {
-    this.prune(record.dayKey);
-    this.entries.set(this.makeKey(clientId, record.dayKey), record);
+  markUsed(clientId: string, dayKey: string): void {
+    this.prune(dayKey);
+    this.entries.set(this.makeKey(clientId, dayKey), dayKey);
   }
 }

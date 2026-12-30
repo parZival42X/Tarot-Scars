@@ -42,6 +42,7 @@ export interface GypsyChatRequest {
 }
 
 const DAILY_STORAGE_KEY = "gypsyDailyReading";
+const DAILY_USED_DAY_KEY = "gypsyDailyUsedDay";
 const CLIENT_ID_STORAGE_KEY = "gypsyClientId";
 
 function getOrCreateClientId(): string {
@@ -69,13 +70,28 @@ export function getLocalDailyGypsyReading(): DailyGypsyReading | null {
   return saved;
 }
 
-export function saveLocalDailyGypsyReading(reading: DailyGypsyReading): void {
-  writeStorage(DAILY_STORAGE_KEY, reading);
+export function isGypsyUsedTodayLocal(): boolean {
+  const todayKey = getTodayGypsyKey();
+  if (getLocalDailyGypsyReading()) return true;
+  return readStorage<string>(DAILY_USED_DAY_KEY, "") === todayKey;
 }
 
-export async function checkGypsyDailyStatus(): Promise<DailyGypsyReading | null> {
+export function markGypsyUsedTodayLocal(dayKey = getTodayGypsyKey()): void {
+  writeStorage(DAILY_USED_DAY_KEY, dayKey);
+}
+
+export function saveLocalDailyGypsyReading(reading: DailyGypsyReading): void {
+  writeStorage(DAILY_STORAGE_KEY, reading);
+  writeStorage(DAILY_USED_DAY_KEY, reading.dayKey);
+}
+
+export async function checkGypsyDailyStatus(): Promise<{
+  usedToday: boolean;
+  reading: DailyGypsyReading | null;
+}> {
   const local = getLocalDailyGypsyReading();
-  if (local) return local;
+  if (local) return { usedToday: true, reading: local };
+  if (isGypsyUsedTodayLocal()) return { usedToday: true, reading: null };
 
   const clientId = getOrCreateClientId();
   const dayKey = getTodayGypsyKey();
@@ -86,18 +102,18 @@ export async function checkGypsyDailyStatus(): Promise<DailyGypsyReading | null>
         headers: { "X-Gypsy-Client-Id": clientId },
       }
     );
-    if (!response.ok) return null;
+    if (!response.ok) return { usedToday: false, reading: null };
     const data = (await response.json()) as {
       usedToday?: boolean;
-      reading?: DailyGypsyReading | null;
+      dayKey?: string;
     };
-    if (data.usedToday && data.reading) {
-      saveLocalDailyGypsyReading(data.reading);
-      return data.reading;
+    if (data.usedToday) {
+      markGypsyUsedTodayLocal(data.dayKey || dayKey);
+      return { usedToday: true, reading: null };
     }
-    return null;
+    return { usedToday: false, reading: null };
   } catch {
-    return null;
+    return { usedToday: false, reading: null };
   }
 }
 
@@ -152,6 +168,7 @@ async function callGypsyEndpoint(
   }
 
   if (response.status === 429 && data.alreadyUsed) {
+    markGypsyUsedTodayLocal(dayKey);
     if (data.reading) {
       saveLocalDailyGypsyReading(data.reading);
     }

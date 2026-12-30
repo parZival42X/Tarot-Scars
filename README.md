@@ -13,7 +13,7 @@ Converted into a clean, standalone GitHub-ready repository with zero external pl
 - **Interactive spreads & reading journal** — Single Insight, Past · Present · Future, Situation · Action · Outcome, Five Card Cross, plus the unlockable **Bond Mirror** spread. Save questions, focus areas, and personal interpretations.
 - **Yes / No tarot** — Quick one-card binary divination pull returning a **Yes**, **No**, or **It depends** lean with context, toggleable between traditional meaning + orientation or orientation only.
 - **Card library & full deck artwork** — All 88 cards across Rider-Waite-Smith (22 public-domain 1909 plates), Tarot de Marseille (22 historical woodcuts), Thoth (tinted esoteric plates), and **The Cards of Blasphemy** (12 original Victorian-gothic illustrations + 10 crimson-and-gold tinted engravings) render real card artwork.
-- **Local offline accounts & optional Google sign-in** — Create, unlock, switch between, or remove local username/password profiles right on your device (salted PBKDF2-SHA256 hashing, works offline and inside the Android app) with separate collections, readings, and chronological **Previous card gains** logs. Google Sign-In in **Profile** (`#/profile`) is also wired for optional Firebase Firestore cloud backup.
+- **Local offline accounts** — Create, unlock, switch between, or remove local username/password profiles right on your device (salted PBKDF2-SHA256 hashing, works offline and inside the Android app) with separate collections, readings, and chronological **Previous card gains** logs. Cloud backup and Google login are disabled so personal data never leaves the device.
 - **Collection, deck bonding & interviews** — Claim a daily card, collect rare gilded copies, bond with a deck to unlock energy recharging, rare-card luck, golden card backs, and a 6-question interactive deck interview.
 - **Locked card & lore discovery** — Card artwork, names, pathways, meanings, and all 66 lore essays stay sealed behind locked slots until each card is collected through daily claims, readings, or weekly Blasphemy unlocks.
 - **Gypsy AI (1 interpretation/day) & offline guide** — Uses a 3-stage pipeline combining **deterministic SHA-256 seeded state/sampling** (daily lens), **Major Arcana domain rules & retrieval** (elements, journey arcs, reversal ratios, paired card dynamics), and **live AI synthesis** (`POST /api/gypsy-reading` powered by server-side `GEMINI_API_KEY`) to produce one coherent reading per day, with unlimited access to the **Offline guide**.
@@ -116,6 +116,11 @@ To install a portable Temurin JDK 21 and Android SDK command-line tools without 
 
 - Original application code, designs, graphics, and text are proprietary (see **Legal Notice** below); third-party open-source components remain under the **MIT License** (see `LICENSE`).
 - Bundled 1909 Rider-Waite-Smith and historical Tarot de Marseille Major Arcana illustrations are in the public domain.
+
+## Privacy & Data Access
+
+- Cloud database rules deny all reads and writes (`allow read, write: if false;`), and all cloud sync functions are disabled so user profiles, card collections, journal entries, and readings stay strictly on each user's device.
+- Optional live **Gypsy AI** requests do not store questions, replies, or card spreads on the server (`store: false`); the server retains only a one-way SHA-256 daily-limit hash in memory to enforce the once-per-day quota.
 
 ## Legal Notice
 

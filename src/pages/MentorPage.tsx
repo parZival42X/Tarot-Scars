@@ -6,6 +6,7 @@ import {
   checkGypsyDailyStatus,
   getLocalDailyGypsyReading,
   GypsyDailyLimitError,
+  isGypsyUsedTodayLocal,
   requestGypsyChatReply,
   type DailyGypsyReading,
 } from "../lib/gypsyAi";
@@ -29,8 +30,11 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
   const [dailyGypsy, setDailyGypsy] = useState<DailyGypsyReading | null>(() =>
     getLocalDailyGypsyReading()
   );
+  const [gypsyUsedToday, setGypsyUsedToday] = useState<boolean>(() =>
+    isGypsyUsedTodayLocal()
+  );
   const [mode, setMode] = useState<ReaderMode>(() =>
-    getLocalDailyGypsyReading() ? "offline" : "ai"
+    isGypsyUsedTodayLocal() ? "offline" : "ai"
   );
   const [input, setInput] = useState(initialAsk);
   const [loading, setLoading] = useState(false);
@@ -45,9 +49,13 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
   }, [initialAsk]);
 
   useEffect(() => {
-    void checkGypsyDailyStatus().then((existing) => {
-      if (existing) {
-        setDailyGypsy(existing);
+    void checkGypsyDailyStatus().then((status) => {
+      if (status.usedToday) {
+        setGypsyUsedToday(true);
+        if (status.reading) {
+          setDailyGypsy(status.reading);
+        }
+        setMode("offline");
       }
     });
   }, []);
@@ -80,7 +88,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
       return;
     }
 
-    if (dailyGypsy) {
+    if (gypsyUsedToday) {
       setErrorMsg(
         "You have already claimed today's Gypsy AI interpretation. Switch to Offline guide to keep exploring cards today."
       );
@@ -96,6 +104,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
         message: text,
       });
       setDailyGypsy(record);
+      setGypsyUsedToday(true);
       const replyMsg: MentorMessage = {
         id: `${Date.now()}-a`,
         role: "assistant",
@@ -105,6 +114,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
       setMode("offline");
     } catch (error) {
       if (error instanceof GypsyDailyLimitError) {
+        setGypsyUsedToday(true);
         if (error.reading) setDailyGypsy(error.reading);
         setMode("offline");
         setErrorMsg(error.message);
@@ -137,7 +147,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
           Back to reading
         </button>
         <p className="eyebrow tabular-nums">
-          {dailyGypsy
+          {gypsyUsedToday
             ? "Daily AI reading · 1 of 1 used today"
             : "Daily AI reading · 1 available today"}
         </p>
@@ -200,7 +210,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
-            {dailyGypsy ? "Gypsy AI (used)" : "Gypsy AI (1/day)"}
+            {gypsyUsedToday ? "Gypsy AI (used)" : "Gypsy AI (1/day)"}
           </button>
           <button
             type="button"
@@ -224,7 +234,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
         {messages.length === 0 ? (
           <div className="space-y-4">
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 text-sm leading-relaxed text-foreground">
-              {mode === "ai" && !dailyGypsy
+              {mode === "ai" && !gypsyUsedToday
                 ? "Your single daily Gypsy AI interpretation is ready. Ask your question and name any cards you drew, and she will weave them into one grounded reading."
                 : "Use the Offline guide anytime to explore Major Arcana meanings, upright cues, and reversed symbolism."}
             </div>
@@ -306,7 +316,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
             rows={2}
             maxLength={600}
             placeholder={
-              mode === "ai" && !dailyGypsy
+              mode === "ai" && !gypsyUsedToday
                 ? "Ask your single daily Gypsy AI question (include any cards drawn)…"
                 : "Look up The Moon, Strength reversed, or a spread in the Offline guide…"
             }
@@ -314,7 +324,7 @@ export function MentorPage({ initialAsk = "", navigate }: MentorPageProps) {
           />
           <button
             type="submit"
-            disabled={!input.trim() || loading || (mode === "ai" && Boolean(dailyGypsy))}
+            disabled={!input.trim() || loading || (mode === "ai" && gypsyUsedToday)}
             aria-label="Send message"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
           >
