@@ -77,34 +77,39 @@ jobs:
             sed -i 's|#.*<|#15112b<|g' "$RES/values/ic_launcher_background.xml"
           fi
 
-          sed -i 's/versionCode [0-9][0-9]*/versionCode 7/' android/app/build.gradle
-          sed -i 's/versionName "[^"]*"/versionName "1.6"/' android/app/build.gradle
+          sed -i 's/versionCode [0-9][0-9]*/versionCode 8/' android/app/build.gradle
+          sed -i 's/versionName "[^"]*"/versionName "1.7"/' android/app/build.gradle
 
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../tarot-scars.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../tarot-scars-v1.7.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tarot-scars-android-apk
-          path: tarot-scars.apk
+          name: tarot-scars-android-apk-v1.7
+          path: tarot-scars-v1.7.apk
           retention-days: 90
 
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-latest
-          name: Tarot Scars — Android APK (v1.6)
+          tag_name: v1.7
+          name: Tarot Scars — Android APK (v1.7)
+          make_latest: "true"
           body: |
-            Automated Android APK build of **Tarot Scars v1.6** powered by Capacitor.
+            Automated Android APK build of **Tarot Scars v1.7** (`versionCode 8`, powered by Capacitor).
 
-            Download `tarot-scars.apk` below to install on an Android device (you may need to allow installs from unknown sources for sideloaded debug APKs).
+            Download `tarot-scars-v1.7.apk` below to install on an Android device (you may need to allow installs from unknown sources for sideloaded debug APKs).
 
-            > **Important notice:** Previous APK releases (`v1.5` and earlier) are preserved for archive reference only and **will have conflict issues because they predate the v2026.2 legal notice updates** (privacy lockdown, Terms / EULA, Store Privacy Forms, Google/Apple independence notice, MIT/OSS attributions, and consent prompt). Please install **v1.6**.
-          files: tarot-scars.apk
+            ### What's new in v1.7
+            - Cut APK size nearly in half (~13 MB vs 25 MB) by removing the unused Firebase SDK and optimizing bundled card artwork while keeping all features unchanged.
+            - Includes all v2026.2 legal/EULA & OS permission prompts, locked-down zero-collection privacy rules, standalone `privacy.html` & `terms.html`, monochrome notification bar icons (`ic_stat_tarot_scars`), Profile **Settings**, and **Contact us** tab.
+
+            > **Previous releases preserved:** Earlier APK versions remain archived on this repository's Releases page and are not overwritten. Note that `v1.5` and earlier **will have conflict issues because they predate the v2026.2 legal notice updates**. For current use, please install **v1.7**.
+          files: tarot-scars-v1.7.apk
           draft: false
           prerelease: false

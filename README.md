@@ -49,6 +49,8 @@ Open `http://localhost:3000`.
 │   ├── assets/aistudio/           # App icon, splash GIF, and animated Pathways fog-hall GIF
 │   ├── lore/                      # 44 bundled RWS & Marseille card JPEGs
 │   └── manifest.webmanifest       # Web app manifest referencing the app icon
+├── releases/
+│   └── tarot-scars-v1.7.apk       # Latest lean Android APK (v1.7, ~13 MB, debug-signed)
 ├── scripts/
 │   └── install-android-sdk.sh     # Portable JDK 21 & Android SDK installer (no sudo)
 ├── src/
@@ -79,19 +81,19 @@ The app uses hash routing (`#/reading`, `#/cards`, etc.) and `import.meta.env.BA
 
 ## Android Download (APK)
 
-Android APKs (`com.tarotscars.app`, API 23–35) are built and hosted via **GitHub Releases** (`.github/workflows/android-apk.yml`) instead of being bundled inside the web app's production build:
+The latest lean Android APK (`com.tarotscars.app`, API 23–35) is included in `releases/`, and previous versions are kept on **GitHub Releases** (via versioned tags in `.github/workflows/android-apk.yml`) so the web app stays under the 250 MB publishing limit:
 
-> **Legal Notice Conflict Warning:** Previous APK versions (`v1.5` and earlier) archived on GitHub **will have conflict issues because of legal notice updates** (they do not include the v2026.2 Terms/EULA, consent prompt, locked-down privacy policy, Store Privacy Forms, Google/Apple independence notice, AI/crisis notices, or updated MIT/OSS license attributions). For current use, please install **v1.6** (`versionCode 7`) from your repository's **Releases** page.
+> **Legal Notice Conflict Warning:** Previous APK versions (`v1.5` and earlier) archived on GitHub **will have conflict issues because of legal notice updates** (they do not include the v2026.2 Terms/EULA, consent prompt, locked-down privacy policy, Store Privacy Forms, Google/Apple independence notice, AI/crisis notices, or updated MIT/OSS license attributions). For current use, please install **v1.7**.
 
-- **Latest:** **`tarot-scars-v1.6.apk`** (v1.6, `versionCode 7`, debug-signed — adds v2026.2 legal/EULA & OS permissions center, locked-down zero-collection privacy rules, standalone `privacy.html` & `terms.html`, monochrome notification bar icon `ic_stat_tarot_scars`, Profile **Settings** for themes/backgrounds/avatars, and **Contact us** tab).
-- **Previous versions (`v1.2`–`v1.5`):** Hosted outside the web bundle on GitHub Releases as legacy archives (predate v2026.2 legal updates and may conflict).
+- **Latest:** **[Download `tarot-scars-v1.7.apk`](./releases/tarot-scars-v1.7.apk)** (v1.7, `versionCode 8`, ~13 MB, debug-signed — removes unused Firebase SDK and compresses card artwork to cut APK size nearly in half; includes v2026.2 legal/EULA & OS permissions center, locked-down zero-collection privacy rules, standalone `privacy.html` & `terms.html`, monochrome notification bar icon `ic_stat_tarot_scars`, Profile **Settings**, and **Contact us** tab).
+- **Previous versions (`v1.2`–`v1.6`):** Preserved on **GitHub Releases** instead of bundled in the workspace to keep the production build under 250 MB (`v1.5` and earlier predate v2026.2 legal updates and may conflict).
 
 ### Automated GitHub Actions Builds
 
-This repository also includes a Capacitor configuration (`capacitor.config.json`) and a GitHub Actions workflow (`.github/workflows/android-apk.yml`) that rebuilds `tarot-scars.apk` with your app icon and `#15112b` theme color every time you push to `main` (or run **Actions → Build Android APK → Run workflow**).
+This repository also includes a Capacitor configuration (`capacitor.config.json`) and a GitHub Actions workflow (`.github/workflows/android-apk.yml`) that rebuilds `tarot-scars-v1.7.apk` with your app icon and `#15112b` theme color every time you push to `main` (or run **Actions → Build Android APK → Run workflow**).
 
 1. In **Settings → Actions → General**, ensure **Workflow permissions** is set to **Read and write permissions**.
-2. Once the workflow completes, download the latest **`tarot-scars.apk`** from the repository's **Releases** page (`android-latest`) or from the workflow run's **Artifacts**.
+2. Once the workflow completes, download **`tarot-scars-v1.7.apk`** from the repository's **Releases** page (`v1.7`) or from the workflow run's **Artifacts**; earlier release tags remain intact.
 
 ### Local Portable JDK & Android SDK
 
