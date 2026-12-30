@@ -12,9 +12,12 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
+import { ProfileContactTab } from "../components/ProfileContactTab";
+import { ProfileSettingsTab } from "../components/ProfileSettingsTab";
 import { TarotCard } from "../components/TarotCard";
 import { getCardsForDeck } from "../data/cards";
 import { DECKS } from "../data/decks";
+import { isSafeAvatarSrc } from "../lib/appearance";
 import { useAuth } from "../lib/AuthContext";
 import { useStreak } from "../lib/arcana";
 import { getDeckProgress, useCollection } from "../lib/collection";
@@ -22,7 +25,17 @@ import { clearArcanaStorage, useLocalStorage } from "../lib/storage";
 import type { DeckId, SavedReading, UserProfile } from "../types";
 
 interface ProfilePageProps {
+  initialTab?: string | null;
   navigate: (to: string) => void;
+}
+
+type ProfileTab = "overview" | "settings" | "contact";
+
+function normalizeProfileTab(raw: string | null | undefined): ProfileTab {
+  if (raw === "settings" || raw === "contact" || raw === "overview") {
+    return raw;
+  }
+  return "overview";
 }
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -45,7 +58,14 @@ function formatGainDate(date: Date | string | null): string {
 
 type LocalAuthMode = "signin" | "register";
 
-export function ProfilePage({ navigate }: ProfilePageProps) {
+export function ProfilePage({ initialTab, navigate }: ProfilePageProps) {
+  const [activeTab, setActiveTab] = useState<ProfileTab>(() =>
+    normalizeProfileTab(initialTab)
+  );
+
+  useEffect(() => {
+    setActiveTab(normalizeProfileTab(initialTab));
+  }, [initialTab]);
   const {
     user,
     localUser,
@@ -168,7 +188,7 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
   function handleSaveName(event: FormEvent) {
     event.preventDefault();
     const cleaned = nameInput.trim() || "Guest Reader";
-    setProfile({ name: cleaned });
+    setProfile((prev) => ({ ...prev, name: cleaned }));
     if (localUser) {
       updateLocalDisplayName(cleaned);
     }
@@ -239,42 +259,94 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
 
   const activeError = localFormError || authError;
 
+  const heroAvatar =
+    user?.photoURL ||
+    (isSafeAvatarSrc(profile.avatar) ? profile.avatar : null);
+
   return (
     <div className="mx-auto max-w-5xl space-y-7">
-      <section className="flex items-center gap-4 animate-rise">
-        {user?.photoURL ? (
-          <img
-            src={user.photoURL}
-            alt={displayName}
-            referrerPolicy="no-referrer"
-            className="h-16 w-16 shrink-0 rounded-full border border-primary/35 object-cover"
-          />
-        ) : (
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-primary/35 bg-primary/10 font-display text-2xl text-primary">
-            {initial}
-          </span>
-        )}
-        <div className="min-w-0">
-          <p className="eyebrow">Your profile</p>
-          <h1 className="truncate font-display text-3xl leading-tight text-foreground">
-            {displayName}
-          </h1>
-          <p className="truncate text-xs text-muted-foreground">
-            {user
-              ? `${user.email || "Signed in"} · ${
-                  syncStatus === "syncing"
-                    ? "Syncing card gains..."
-                    : syncStatus === "error"
-                    ? "Sync issue — local copy kept"
-                    : "Synced to cloud"
-                }`
-              : localUser
-              ? `Local account · Saved on this device`
-              : "Guest · Saved on this device only"}
-          </p>
+      <section className="flex flex-wrap items-center justify-between gap-4 animate-rise">
+        <div className="flex min-w-0 items-center gap-4">
+          <button
+            type="button"
+            title="Change profile image in Settings"
+            onClick={() => setActiveTab("settings")}
+            className="shrink-0 rounded-full transition-opacity hover:opacity-90"
+          >
+            {heroAvatar ? (
+              <img
+                src={heroAvatar}
+                alt={displayName}
+                referrerPolicy="no-referrer"
+                className="h-16 w-16 shrink-0 rounded-full border border-primary/40 object-cover"
+              />
+            ) : (
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-primary/35 bg-primary/10 font-display text-2xl text-primary">
+                {initial}
+              </span>
+            )}
+          </button>
+          <div className="min-w-0">
+            <p className="eyebrow">Your profile</p>
+            <h1 className="truncate font-display text-3xl leading-tight text-foreground">
+              {displayName}
+            </h1>
+            <p className="truncate text-xs text-muted-foreground">
+              {user
+                ? `${user.email || "Signed in"} · ${
+                    syncStatus === "syncing"
+                      ? "Syncing card gains..."
+                      : syncStatus === "error"
+                      ? "Sync issue — local copy kept"
+                      : "Synced to cloud"
+                  }`
+                : localUser
+                ? `Local account · Saved on this device`
+                : "Guest · Saved on this device only"}
+            </p>
+          </div>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Profile sections"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1"
+        >
+          {(
+            [
+              { id: "overview", label: "Overview" },
+              { id: "settings", label: "Settings" },
+              { id: "contact", label: "Contact us" },
+            ] as Array<{ id: ProfileTab; label: string }>
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-medium transition-colors ${
+                activeTab === item.id
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
       </section>
 
+      {activeTab === "settings" ? (
+        <ProfileSettingsTab
+          profile={profile}
+          displayName={displayName}
+          onUpdateProfile={setProfile}
+        />
+      ) : activeTab === "contact" ? (
+        <ProfileContactTab navigate={navigate} />
+      ) : (
+        <>
       <section className="panel space-y-6 border-primary/25 p-6 sm:p-7">
         {user || localUser ? (
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -908,6 +980,8 @@ SOFTWARE.`}
           </pre>
         </div>
       </section>
+      </>
+      )}
 
       {showGoogleNotice ? (
         <div

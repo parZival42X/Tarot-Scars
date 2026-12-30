@@ -49,6 +49,7 @@ interface AccountVaultSnapshot {
   collection: CollectionState;
   history: SavedReading[];
   profileName: string;
+  profileAvatar?: string | null;
   localGains: LocalCardGain[];
   savedAt: string;
 }
@@ -222,12 +223,16 @@ function captureCurrentDeviceVault(
     fallbackCollection
   );
   const history = readStorage<SavedReading[]>("history", []);
-  const profile = readStorage<{ name?: string }>("profile", {});
+  const profile = readStorage<{ name?: string; avatar?: string | null }>(
+    "profile",
+    {}
+  );
   const localGains = readLocalCardGains();
   return {
     collection,
     history,
     profileName: displayName || profile.name || "Guest Reader",
+    profileAvatar: profile.avatar ?? null,
     localGains,
     savedAt: new Date().toISOString(),
   };
@@ -255,6 +260,7 @@ function restoreLocalAccountVault(
   writeStorage("history", Array.isArray(snapshot.history) ? snapshot.history : []);
   writeStorage("profile", {
     name: snapshot.profileName || account.displayName,
+    avatar: snapshot.profileAvatar ?? null,
   });
   writeStorage(
     LOCAL_GAINS_KEY,
@@ -301,7 +307,10 @@ export async function createLocalAccount(params: {
       display
     );
     writeStorage(`${VAULT_PREFIX}${record.id}`, existingSnapshot);
-    writeStorage("profile", { name: display });
+    writeStorage("profile", {
+      name: display,
+      avatar: existingSnapshot.profileAvatar ?? null,
+    });
   } else {
     const emptySnapshot: AccountVaultSnapshot = {
       collection: {
@@ -310,6 +319,7 @@ export async function createLocalAccount(params: {
       },
       history: [],
       profileName: display,
+      profileAvatar: null,
       localGains: [],
       savedAt: now,
     };
@@ -356,7 +366,14 @@ export async function signInLocalAccount(params: {
   }
 
   restoreLocalAccountVault(match, params.defaultCollection);
-  writeStorage("profile", { name: match.displayName });
+  const restoredProfile = readStorage<{ name?: string; avatar?: string | null }>(
+    "profile",
+    {}
+  );
+  writeStorage("profile", {
+    name: match.displayName,
+    avatar: restoredProfile.avatar ?? null,
+  });
 
   const now = new Date().toISOString();
   const updated = accounts.map((acc) =>

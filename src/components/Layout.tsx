@@ -1,6 +1,15 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { BookOpen, Compass, Home, Sparkles, User, Users } from "lucide-react";
+import {
+  APPEARANCE_KEY,
+  applyAppearance,
+  DEFAULT_APPEARANCE,
+  isSafeAvatarSrc,
+  type AppearanceSettings,
+} from "../lib/appearance";
 import { useAuth } from "../lib/AuthContext";
+import { useLocalStorage } from "../lib/storage";
+import type { UserProfile } from "../types";
 
 interface LayoutProps {
   currentPath: string;
@@ -28,18 +37,89 @@ const MOBILE_NAV = [
 
 export function Layout({ currentPath, navigate, children }: LayoutProps) {
   const { user, localUser } = useAuth();
+  const [profile] = useLocalStorage<UserProfile>("profile", {
+    name: "Guest Reader",
+  });
+  const [appearance] = useLocalStorage<AppearanceSettings>(
+    APPEARANCE_KEY,
+    DEFAULT_APPEARANCE
+  );
+
+  useEffect(() => {
+    applyAppearance(appearance);
+  }, [appearance]);
+
+  const activeAvatar =
+    user?.photoURL ||
+    (isSafeAvatarSrc(profile?.avatar) ? profile.avatar : null);
+  const bgKind =
+    appearance.background === "custom" && !appearance.customBg
+      ? "nebula"
+      : appearance.background;
+
   const isActive = (to: string) =>
     to === "/" ? currentPath === "/" : currentPath.startsWith(to);
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
-        <div className="absolute -top-44 left-1/2 h-[32rem] w-[52rem] -translate-x-1/2 rounded-full bg-[hsl(268_55%_36%/0.22)] blur-[140px]" />
-        <div className="absolute top-[38%] left-[-10rem] h-[24rem] w-[24rem] rounded-full bg-[hsl(348_40%_28%/0.09)] blur-[130px]" />
-        <div className="absolute bottom-[-8rem] right-[-6rem] h-[24rem] w-[24rem] rounded-full bg-[hsl(39_65%_50%/0.09)] blur-[120px]" />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        {bgKind === "custom" && appearance.customBg ? (
+          <>
+            <img
+              src={appearance.customBg}
+              alt=""
+              className="h-full w-full object-cover"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                backgroundColor: `rgba(8, 6, 16, ${Math.min(0.88, Math.max(0.3, appearance.bgDim / 100))})`,
+              }}
+            />
+          </>
+        ) : bgKind === "starfield" ? (
+          <>
+            <div className="bg-starfield absolute inset-0" />
+            <div
+              className="absolute -top-44 left-1/2 h-[30rem] w-[52rem] -translate-x-1/2 rounded-full blur-[150px]"
+              style={{ background: "var(--glow-1)" }}
+            />
+          </>
+        ) : bgKind === "gray-fog" ? (
+          <>
+            <div className="bg-gray-fog absolute inset-0" />
+            <div
+              className="absolute bottom-[-8rem] right-[-6rem] h-[22rem] w-[22rem] rounded-full blur-[130px]"
+              style={{ background: "var(--glow-3)" }}
+            />
+          </>
+        ) : bgKind === "sacred-grid" ? (
+          <>
+            <div className="bg-sacred-grid absolute inset-0" />
+            <div
+              className="absolute -top-40 left-1/2 h-[28rem] w-[48rem] -translate-x-1/2 rounded-full blur-[150px]"
+              style={{ background: "var(--glow-1)" }}
+            />
+          </>
+        ) : bgKind === "nebula" ? (
+          <>
+            <div
+              className="absolute -top-44 left-1/2 h-[32rem] w-[52rem] -translate-x-1/2 rounded-full blur-[140px]"
+              style={{ background: "var(--glow-1)" }}
+            />
+            <div
+              className="absolute top-[38%] left-[-10rem] h-[24rem] w-[24rem] rounded-full blur-[130px]"
+              style={{ background: "var(--glow-2)" }}
+            />
+            <div
+              className="absolute bottom-[-8rem] right-[-6rem] h-[24rem] w-[24rem] rounded-full blur-[120px]"
+              style={{ background: "var(--glow-3)" }}
+            />
+          </>
+        ) : null}
       </div>
 
-      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[hsl(258_30%_6%/0.84)] backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
           <a
             href="#/"
@@ -81,9 +161,9 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
               onClick={() => navigate("/profile")}
               className="hidden whitespace-nowrap items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-white/[0.05] sm:inline-flex"
             >
-              {user?.photoURL ? (
+              {activeAvatar ? (
                 <img
-                  src={user.photoURL}
+                  src={activeAvatar}
                   alt=""
                   referrerPolicy="no-referrer"
                   className="h-5 w-5 rounded-full object-cover"
@@ -156,6 +236,26 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
             >
               Collection
             </a>
+            <a
+              href="#/profile?tab=settings"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/profile?tab=settings");
+              }}
+              className="whitespace-nowrap transition-colors hover:text-foreground"
+            >
+              Settings
+            </a>
+            <a
+              href="#/profile?tab=contact"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/profile?tab=contact");
+              }}
+              className="whitespace-nowrap transition-colors hover:text-foreground"
+            >
+              Contact us
+            </a>
           </div>
         </div>
         <div className="max-w-4xl space-y-1.5 border-t border-white/[0.05] pt-3 text-[11px] leading-relaxed text-muted-foreground/80">
@@ -222,7 +322,7 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
 
       <nav
         aria-label="Mobile"
-        className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around border-t border-white/10 bg-[hsl(258_28%_8%/0.94)] px-1 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around border-t border-white/10 bg-card/95 px-1 backdrop-blur-xl md:hidden"
       >
         {MOBILE_NAV.map((item) => {
           const Icon = item.icon;

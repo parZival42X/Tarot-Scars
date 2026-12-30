@@ -122,7 +122,11 @@ export default function App() {
         <MentorPage initialAsk={query.get("ask") || ""} navigate={navigate} />
       );
     }
-    if (path === "/profile") return <ProfilePage navigate={navigate} />;
+    if (path === "/profile") {
+      return (
+        <ProfilePage initialTab={query.get("tab")} navigate={navigate} />
+      );
+    }
     if (path === "/legal") {
       return (
         <LegalPage

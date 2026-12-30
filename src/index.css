@@ -21,6 +21,107 @@
   --color-destructive: hsl(0 62% 56%);
   --color-destructive-foreground: hsl(0 0% 98%);
   --color-border: hsl(260 16% 20%);
+
+  --panel-top: hsl(260 25% 12% / 0.78);
+  --panel-bottom: hsl(259 26% 9.5% / 0.76);
+  --glow-1: hsl(268 55% 36% / 0.22);
+  --glow-2: hsl(348 40% 28% / 0.09);
+  --glow-3: hsl(39 65% 50% / 0.09);
+}
+
+html[data-theme="obsidian-crimson"] {
+  --color-background: hsl(345 24% 5.5%);
+  --color-foreground: hsl(30 22% 93%);
+  --color-card: hsl(345 22% 9.5%);
+  --color-popover: hsl(345 22% 9.5%);
+  --color-primary: hsl(352 66% 64%);
+  --color-primary-foreground: hsl(345 30% 7%);
+  --color-secondary: hsl(345 18% 14%);
+  --color-muted: hsl(345 16% 13%);
+  --color-muted-foreground: hsl(30 10% 68%);
+  --color-accent: hsl(28 52% 66%);
+  --color-border: hsl(345 18% 19%);
+  --panel-top: hsl(345 22% 11.5% / 0.8);
+  --panel-bottom: hsl(345 24% 8.5% / 0.78);
+  --glow-1: hsl(352 55% 34% / 0.24);
+  --glow-2: hsl(18 44% 28% / 0.11);
+  --glow-3: hsl(350 48% 42% / 0.09);
+}
+
+html[data-theme="emerald-fog"] {
+  --color-background: hsl(165 26% 5.5%);
+  --color-foreground: hsl(45 20% 93%);
+  --color-card: hsl(165 22% 9.5%);
+  --color-popover: hsl(165 22% 9.5%);
+  --color-primary: hsl(156 46% 57%);
+  --color-primary-foreground: hsl(165 32% 7%);
+  --color-secondary: hsl(165 18% 14%);
+  --color-muted: hsl(165 16% 13%);
+  --color-muted-foreground: hsl(155 10% 68%);
+  --color-accent: hsl(45 48% 62%);
+  --color-border: hsl(165 18% 19%);
+  --panel-top: hsl(165 22% 11.5% / 0.8);
+  --panel-bottom: hsl(165 24% 8.5% / 0.78);
+  --glow-1: hsl(160 48% 28% / 0.22);
+  --glow-2: hsl(45 40% 34% / 0.08);
+  --glow-3: hsl(178 44% 28% / 0.1);
+}
+
+html[data-theme="astral-sapphire"] {
+  --color-background: hsl(216 36% 6%);
+  --color-foreground: hsl(215 24% 94%);
+  --color-card: hsl(216 30% 10%);
+  --color-popover: hsl(216 30% 10%);
+  --color-primary: hsl(209 78% 72%);
+  --color-primary-foreground: hsl(218 40% 8%);
+  --color-secondary: hsl(216 24% 15%);
+  --color-muted: hsl(216 22% 14%);
+  --color-muted-foreground: hsl(215 14% 70%);
+  --color-accent: hsl(234 58% 75%);
+  --color-border: hsl(216 24% 20%);
+  --panel-top: hsl(216 28% 12% / 0.8);
+  --panel-bottom: hsl(216 30% 9% / 0.78);
+  --glow-1: hsl(216 64% 38% / 0.24);
+  --glow-2: hsl(240 44% 34% / 0.1);
+  --glow-3: hsl(196 55% 40% / 0.09);
+}
+
+html[data-theme="amber-parchment"] {
+  --color-background: hsl(30 24% 6%);
+  --color-foreground: hsl(40 30% 93%);
+  --color-card: hsl(30 20% 10%);
+  --color-popover: hsl(30 20% 10%);
+  --color-primary: hsl(34 69% 61%);
+  --color-primary-foreground: hsl(30 32% 8%);
+  --color-secondary: hsl(30 18% 15%);
+  --color-muted: hsl(30 16% 14%);
+  --color-muted-foreground: hsl(36 14% 68%);
+  --color-accent: hsl(16 48% 61%);
+  --color-border: hsl(30 16% 20%);
+  --panel-top: hsl(30 20% 12% / 0.8);
+  --panel-bottom: hsl(30 22% 9% / 0.78);
+  --glow-1: hsl(32 58% 34% / 0.22);
+  --glow-2: hsl(12 42% 28% / 0.11);
+  --glow-3: hsl(45 55% 42% / 0.09);
+}
+
+html[data-theme="rose-velvet"] {
+  --color-background: hsl(318 26% 6%);
+  --color-foreground: hsl(340 24% 94%);
+  --color-card: hsl(318 22% 10%);
+  --color-popover: hsl(318 22% 10%);
+  --color-primary: hsl(341 60% 72%);
+  --color-primary-foreground: hsl(318 32% 8%);
+  --color-secondary: hsl(318 18% 15%);
+  --color-muted: hsl(318 16% 14%);
+  --color-muted-foreground: hsl(330 12% 70%);
+  --color-accent: hsl(34 48% 71%);
+  --color-border: hsl(318 18% 20%);
+  --panel-top: hsl(318 22% 12% / 0.8);
+  --panel-bottom: hsl(318 24% 9% / 0.78);
+  --glow-1: hsl(322 48% 36% / 0.22);
+  --glow-2: hsl(348 44% 32% / 0.1);
+  --glow-3: hsl(34 46% 42% / 0.08);
 }
 
 @layer base {
@@ -37,6 +138,7 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     letter-spacing: 0.005em;
+    transition: background-color 240ms ease, color 240ms ease;
   }
 
   h1,
@@ -69,8 +171,8 @@
   border: 1px solid hsl(0 0% 100% / 0.085);
   background: linear-gradient(
     180deg,
-    hsl(260 25% 12% / 0.78) 0%,
-    hsl(259 26% 9.5% / 0.76) 100%
+    var(--panel-top) 0%,
+    var(--panel-bottom) 100%
   );
   box-shadow:
     inset 0 1px 0 hsl(0 0% 100% / 0.05),
@@ -86,7 +188,7 @@
 }
 
 .panel-interactive:hover {
-  border-color: hsl(39 58% 64% / 0.34);
+  border-color: color-mix(in srgb, var(--color-primary) 36%, transparent);
   transform: translateY(-2px);
 }
 
@@ -95,11 +197,38 @@
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: hsl(39 58% 66% / 0.9);
+  color: color-mix(in srgb, var(--color-primary) 90%, transparent);
 }
 
 .font-display {
   font-family: var(--font-display);
+}
+
+.bg-starfield {
+  background-image:
+    radial-gradient(1.2px 1.2px at 14% 22%, hsl(0 0% 100% / 0.45), transparent 100%),
+    radial-gradient(1px 1px at 32% 68%, hsl(0 0% 100% / 0.3), transparent 100%),
+    radial-gradient(1.4px 1.4px at 56% 18%, hsl(0 0% 100% / 0.42), transparent 100%),
+    radial-gradient(1px 1px at 78% 42%, hsl(0 0% 100% / 0.32), transparent 100%),
+    radial-gradient(1.3px 1.3px at 88% 76%, hsl(0 0% 100% / 0.4), transparent 100%),
+    radial-gradient(1px 1px at 44% 86%, hsl(0 0% 100% / 0.25), transparent 100%),
+    radial-gradient(1.2px 1.2px at 22% 50%, hsl(0 0% 100% / 0.28), transparent 100%),
+    radial-gradient(1px 1px at 66% 62%, hsl(0 0% 100% / 0.32), transparent 100%);
+  background-size: 380px 380px;
+}
+
+.bg-gray-fog {
+  background-image:
+    radial-gradient(ellipse 75% 48% at 50% 8%, hsl(220 10% 72% / 0.14), transparent 72%),
+    radial-gradient(ellipse 65% 45% at 15% 58%, hsl(230 8% 60% / 0.11), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 85% 74%, hsl(210 10% 65% / 0.1), transparent 70%);
+}
+
+.bg-sacred-grid {
+  background-image:
+    linear-gradient(45deg, hsl(0 0% 100% / 0.032) 1px, transparent 1px),
+    linear-gradient(-45deg, hsl(0 0% 100% / 0.032) 1px, transparent 1px);
+  background-size: 54px 54px;
 }
 
 @keyframes rise {

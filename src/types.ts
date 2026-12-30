@@ -172,6 +172,7 @@ export interface MentorMessage {
 
 export interface UserProfile {
   name: string;
+  avatar?: string | null;
 }
 
 export interface PracticeItem {
