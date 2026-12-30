@@ -13,9 +13,9 @@ Converted into a clean, standalone GitHub-ready repository with zero external pl
 - **Interactive spreads & reading journal** — Single Insight, Past · Present · Future, Situation · Action · Outcome, Five Card Cross, plus the unlockable **Bond Mirror** spread. Save questions, focus areas, and personal interpretations.
 - **Yes / No tarot** — Quick one-card binary divination pull returning a **Yes**, **No**, or **It depends** lean with context, toggleable between traditional meaning + orientation or orientation only.
 - **Card library & full deck artwork** — All 88 cards across Rider-Waite-Smith (22 public-domain 1909 plates), Tarot de Marseille (22 historical woodcuts), Thoth (tinted esoteric plates), and **The Cards of Blasphemy** (12 original Victorian-gothic illustrations + 10 crimson-and-gold tinted engravings) render real card artwork.
-- **Optional account sign-in & card gains history** — Continue offline in `localStorage`, or sign in with Google in **Profile** (`#/profile`) to back up and merge your collection, rare copies, deck bonds, weekly Blasphemy progress, and a chronological log of previous card gains via Firebase Firestore.
+- **Local offline accounts & optional Google sign-in** — Create, unlock, switch between, or remove local username/password profiles right on your device (salted PBKDF2-SHA256 hashing, works offline and inside the Android app) with separate collections, readings, and chronological **Previous card gains** logs. Google Sign-In in **Profile** (`#/profile`) is also wired for optional Firebase Firestore cloud backup.
 - **Collection, deck bonding & interviews** — Claim a daily card, collect rare gilded copies, bond with a deck to unlock energy recharging, rare-card luck, golden card backs, and a 6-question interactive deck interview.
-- **Lore archive** — Unlock 66 card lore essays and bundled public-domain artwork as you collect cards.
+- **Locked card & lore discovery** — Card artwork, names, pathways, meanings, and all 66 lore essays stay sealed behind locked slots until each card is collected through daily claims, readings, or weekly Blasphemy unlocks.
 - **Gypsy AI (1 interpretation/day) & offline guide** — Uses a 3-stage pipeline combining **deterministic SHA-256 seeded state/sampling** (daily lens), **Major Arcana domain rules & retrieval** (elements, journey arcs, reversal ratios, paired card dynamics), and **live AI synthesis** (`POST /api/gypsy-reading` powered by server-side `GEMINI_API_KEY`) to produce one coherent reading per day, with unlimited access to the **Offline guide**.
 - **Community board** — Seeded sample reflections plus local posting, likes, and deletion.
 
@@ -50,8 +50,9 @@ Open `http://localhost:3000`.
 │   ├── lore/                      # 44 bundled RWS & Marseille card JPEGs
 │   └── manifest.webmanifest       # Web app manifest referencing the app icon
 ├── releases/
-│   ├── tarot-scars-v1.4.apk       # Latest installable Android APK (v1.4, debug-signed)
-│   ├── tarot-scars-v1.3.apk       # Previous Android APK archive (v1.3, debug-signed)
+│   ├── tarot-scars-v1.5.apk       # Latest installable Android APK (v1.5, debug-signed)
+│   ├── tarot-scars-v1.4.apk       # Previous Android APK archive (v1.4, debug-signed)
+│   ├── tarot-scars-v1.3.apk       # Earlier Android APK archive (v1.3, debug-signed)
 │   └── tarot-scars-v1.2.apk       # Earlier Android APK archive (v1.2, debug-signed)
 ├── scripts/
 │   └── install-android-sdk.sh     # Portable JDK 21 & Android SDK installer (no sudo)
@@ -85,8 +86,9 @@ The app uses hash routing (`#/reading`, `#/cards`, etc.) and `import.meta.env.BA
 
 Pre-built, verified Android APKs (`com.tarotscars.app`, API 23–35) are included directly in the repository:
 
-- **Latest:** **[Download `tarot-scars-v1.4.apk`](./releases/tarot-scars-v1.4.apk)** (v1.4, ~25 MB, debug-signed — adds the animated Pathways cosmic-hall transition GIF and once-per-day 3-stage Gypsy AI reading pipeline with unlimited Offline guide)
-- **Previous:** **[Download `tarot-scars-v1.3.apk`](./releases/tarot-scars-v1.3.apk)** (v1.3, ~23 MB, debug-signed — includes Gypsy AI reading panel & live chat with Offline guide toggle, full 88-card artwork, Google sign-in, and reorganized layout)
+- **Latest:** **[Download `tarot-scars-v1.5.apk`](./releases/tarot-scars-v1.5.apk)** (v1.5, ~25 MB, debug-signed — adds offline local username/password accounts with per-profile card gains logs and locks card info and lore until collected)
+- **Previous:** **[Download `tarot-scars-v1.4.apk`](./releases/tarot-scars-v1.4.apk)** (v1.4, ~25 MB, debug-signed — adds the animated Pathways cosmic-hall transition GIF and once-per-day 3-stage Gypsy AI reading pipeline with unlimited Offline guide)
+- **Earlier:** **[Download `tarot-scars-v1.3.apk`](./releases/tarot-scars-v1.3.apk)** (v1.3, ~23 MB, debug-signed — includes Gypsy AI reading panel & live chat with Offline guide toggle, full 88-card artwork, Google sign-in, and reorganized layout)
 - **Archive:** **[Download `tarot-scars-v1.2.apk`](./releases/tarot-scars-v1.2.apk)** (v1.2, ~23 MB, debug-signed — prior build preserved for rollback)
 
 ### Automated GitHub Actions Builds

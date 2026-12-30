@@ -108,7 +108,7 @@ export function CollectionPage({ navigate }: CollectionPageProps) {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-muted-foreground">
             <span>
               {blasphemy.nextCardName
-                ? `${blasphemy.daysIntoCurrentCard} of ${blasphemy.daysRequiredPerCard} qualified days toward ${blasphemy.nextCardName}`
+                ? `${blasphemy.daysIntoCurrentCard} of ${blasphemy.daysRequiredPerCard} qualified days toward your next card`
                 : "All 22 Cards of Blasphemy unlocked"}
             </span>
             <span>

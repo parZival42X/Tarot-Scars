@@ -224,7 +224,7 @@ export function HomePage({ navigate }: HomePageProps) {
             <p className="text-xs tabular-nums text-primary/90">
               Blasphemy progress: {blasphemy.daysIntoCurrentCard} of{" "}
               {blasphemy.daysRequiredPerCard} qualified days toward{" "}
-              {blasphemy.nextCardName || "deck completion"}.
+              {blasphemy.nextCardName ? "your next card" : "deck completion"}.
             </p>
           </div>
         </section>

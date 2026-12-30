@@ -70,7 +70,7 @@ export function DeckDetailPage({ deckId, navigate }: DeckDetailPageProps) {
             <p className="eyebrow">Rare deck condition</p>
             <h2 className="font-display text-2xl text-foreground">
               {blasphemy.nextCardName
-                ? `Next unlock: ${blasphemy.nextCardName}`
+                ? `Next unlock: Card ${blasphemy.unlockedCount + 1} of ${blasphemy.totalCards}`
                 : "All 22 cards unlocked"}
             </h2>
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -302,7 +302,7 @@ export function DeckDetailPage({ deckId, navigate }: DeckDetailPageProps) {
                       record ? "text-foreground" : "text-muted-foreground"
                     }`}
                   >
-                    {card.name}
+                    {record ? card.name : "Uncollected card"}
                   </p>
                   {record ? (
                     <p className="text-[11px] tabular-nums text-muted-foreground">
@@ -312,9 +312,7 @@ export function DeckDetailPage({ deckId, navigate }: DeckDetailPageProps) {
                     </p>
                   ) : (
                     <p className="text-[11px] text-muted-foreground/70">
-                      {isBlasphemy && card.pathway
-                        ? `${card.pathway} · Week ${index + 1}`
-                        : "Uncollected"}
+                      {isBlasphemy ? `Locked · Week ${index + 1}` : "Uncollected"}
                     </p>
                   )}
                 </div>

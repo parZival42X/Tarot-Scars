@@ -43,12 +43,17 @@ export function LorePage({ navigate }: LorePageProps) {
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
           Back to profile
         </button>
-        <p className="eyebrow">Archive</p>
+        <p className="eyebrow">
+          Archive ·{" "}
+          <span className="tabular-nums">
+            {Object.keys(owned).length} of {getCardsForDeck(activeDeck).length} unlocked
+          </span>
+        </p>
         <h1 className="font-display text-3xl leading-tight text-foreground sm:text-4xl">
           Lore
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Collect a card through readings or your daily claim to unlock its public-domain artwork and story.
+          Collect a card through readings, daily claims, or weekly unlocks to reveal its artwork, title, and story.
         </p>
       </header>
 
@@ -113,12 +118,15 @@ export function LorePage({ navigate }: LorePageProps) {
 
             {lockedCards.map((card) => (
               <li key={card.key} className="space-y-2">
-                <div className="flex aspect-[4/7] w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-white/[0.02] text-muted-foreground">
+                <div className="flex aspect-[4/7] w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-2 text-center text-muted-foreground">
                   <Lock className="h-5 w-5" strokeWidth={1.6} />
-                  <span className="text-xs">Not collected</span>
+                  <span className="text-xs tabular-nums">{card.numeral}</span>
+                  <span className="text-[11px] text-muted-foreground/80">
+                    Not collected
+                  </span>
                 </div>
                 <p className="font-display text-base leading-tight text-muted-foreground">
-                  {card.name}
+                  Uncollected lore
                 </p>
               </li>
             ))}

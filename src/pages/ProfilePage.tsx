@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   Check,
   ChevronRight,
   Layers,
+  Lock,
   LogIn,
   LogOut,
   RefreshCw,
   ScrollText,
   Trash2,
+  UserPlus,
 } from "lucide-react";
 import { TarotCard } from "../components/TarotCard";
 import { getCardsForDeck } from "../data/cards";
@@ -40,15 +42,25 @@ function formatGainDate(date: Date | string | null): string {
   });
 }
 
+type LocalAuthMode = "signin" | "register";
+
 export function ProfilePage({ navigate }: ProfilePageProps) {
   const {
     user,
+    localUser,
+    localAccounts,
+    localCardGains,
     authReady,
     syncStatus,
     authError,
     cardGains,
     loadingGains,
     signInWithGoogle,
+    registerLocal,
+    signInLocal,
+    removeLocalAccount,
+    updateLocalDisplayName,
+    clearAuthError,
     logOut,
     refreshCloudData,
   } = useAuth();
@@ -59,13 +71,26 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [savedNotice, setSavedNotice] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
+  const [localMode, setLocalMode] = useState<LocalAuthMode>(() =>
+    localAccounts.length > 0 ? "signin" : "register"
+  );
+  const [localUsername, setLocalUsername] = useState("");
+  const [localPassword, setLocalPassword] = useState("");
+  const [localPasswordConfirm, setLocalPasswordConfirm] = useState("");
+  const [importCurrentData, setImportCurrentData] = useState(true);
+  const [localBusy, setLocalBusy] = useState(false);
+  const [localFormError, setLocalFormError] = useState<string | null>(null);
+  const [localSuccessNotice, setLocalSuccessNotice] = useState<string | null>(null);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
+
   const [history, , historyReady] = useLocalStorage<SavedReading[]>("history", []);
   const { current: streak } = useStreak();
   const { state: collection, today, ready: collectionReady } = useCollection();
 
   useEffect(() => {
-    setNameInput(profile.name || "Guest Reader");
-  }, [profile.name]);
+    setNameInput(localUser?.displayName || profile.name || "Guest Reader");
+  }, [localUser?.displayName, profile.name]);
 
   const deckLookup = useMemo(() => {
     const map: Record<DeckId, ReturnType<typeof getCardsForDeck>> = {
@@ -77,14 +102,28 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
     return map;
   }, []);
 
-  const localGains = useMemo(() => {
+  const derivedLocalGains = useMemo(() => {
+    if (localCardGains.length > 0) {
+      return localCardGains.slice(0, 12).map((g) => ({
+        id: g.id,
+        deckId: g.deckId,
+        cardKey: g.cardKey,
+        cardName: g.cardName,
+        rare: g.rare,
+        subtitle: `${DECKS.find((d) => d.id === g.deckId)?.short || g.deckId} · ${
+          SOURCE_LABELS[g.source] || g.source
+        }${g.rare ? " · Rare" : ""}`,
+        date: g.gainedAt,
+      }));
+    }
+
     const items: Array<{
       id: string;
       deckId: DeckId;
       cardKey: string;
       cardName: string;
       rare: boolean;
-      count: number;
+      subtitle: string;
       date: string;
     }> = [];
     for (const deck of DECKS) {
@@ -97,13 +136,13 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
           cardKey,
           cardName: card?.name || cardKey,
           rare: Boolean(rec.rare),
-          count: rec.count || 1,
+          subtitle: `${deck.short} · ×${rec.count || 1}${rec.rare ? " · Rare" : ""}`,
           date: rec.date,
         });
       }
     }
     return items.sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 12);
-  }, [collection.cards, deckLookup]);
+  }, [collection.cards, deckLookup, localCardGains]);
 
   const uniqueCardsMet = new Set(
     history.flatMap((reading) => reading.cards.map((card) => card.name))
@@ -112,13 +151,17 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
   const progressList = DECKS.map((deck) => getDeckProgress(collection, deck.id));
   const totalOwned = progressList.reduce((sum, p) => sum + p.owned, 0);
   const totalCards = progressList.reduce((sum, p) => sum + p.total, 0);
-  const displayName = user?.displayName || profile.name || "Guest Reader";
+  const displayName =
+    user?.displayName || localUser?.displayName || profile.name || "Guest Reader";
   const initial = displayName.trim().charAt(0).toUpperCase();
 
   function handleSaveName(event: FormEvent) {
     event.preventDefault();
     const cleaned = nameInput.trim() || "Guest Reader";
     setProfile({ name: cleaned });
+    if (localUser) {
+      updateLocalDisplayName(cleaned);
+    }
     setNameInput(cleaned);
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 1800);
@@ -129,6 +172,62 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
     setConfirmClear(false);
     navigate("/");
   }
+
+  async function handleLocalSubmit(event: FormEvent) {
+    event.preventDefault();
+    setLocalFormError(null);
+    setLocalSuccessNotice(null);
+    clearAuthError();
+
+    if (localMode === "register" && localPassword !== localPasswordConfirm) {
+      setLocalFormError("Passwords do not match.");
+      return;
+    }
+
+    setLocalBusy(true);
+    try {
+      const ok =
+        localMode === "register"
+          ? await registerLocal({
+              username: localUsername,
+              password: localPassword,
+              importCurrentData,
+            })
+          : await signInLocal({
+              username: localUsername,
+              password: localPassword,
+            });
+      if (ok) {
+        setLocalPassword("");
+        setLocalPasswordConfirm("");
+        setLocalUsername("");
+        setLocalSuccessNotice(
+          localMode === "register"
+            ? "Local account created and unlocked on this device."
+            : "Signed in to your local profile."
+        );
+        window.setTimeout(() => setLocalSuccessNotice(null), 2600);
+      }
+    } finally {
+      setLocalBusy(false);
+    }
+  }
+
+  function handlePickSavedAccount(name: string) {
+    setLocalMode("signin");
+    setLocalUsername(name);
+    setLocalFormError(null);
+    clearAuthError();
+    passwordInputRef.current?.focus();
+  }
+
+  function handleDeleteActiveLocal() {
+    if (!localUser) return;
+    removeLocalAccount(localUser.id);
+    setConfirmDeleteAccount(false);
+  }
+
+  const activeError = localFormError || authError;
 
   return (
     <div className="mx-auto max-w-5xl space-y-7">
@@ -159,35 +258,39 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
                     ? "Sync issue — local copy kept"
                     : "Synced to cloud"
                 }`
-              : "Saved on this device only"}
+              : localUser
+              ? `Local account · Saved on this device`
+              : "Guest · Saved on this device only"}
           </p>
         </div>
       </section>
 
-      <section className="panel space-y-4 border-primary/25 p-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="space-y-1">
-            <p className="eyebrow">Account &amp; cloud backup</p>
-            <h2 className="font-display text-xl text-foreground">
-              {user ? "Your card gains are backed up" : "Sign in to save card gains"}
-            </h2>
-            <p className="max-w-lg text-xs leading-relaxed text-muted-foreground">
-              {user
-                ? "Every card you earn from daily gifts, readings, and weekly Blasphemy unlocks is saved to your account and merged across devices."
-                : "Log in with Google to save your previous card gains, rare gilded copies, deck bonds, and Blasphemy progress across devices."}
-            </p>
-          </div>
+      <section className="panel space-y-6 border-primary/25 p-6 sm:p-7">
+        {user || localUser ? (
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="space-y-1">
+              <p className="eyebrow">
+                {user ? "Cloud account" : "Local account"}
+              </p>
+              <h2 className="font-display text-xl text-foreground">
+                {user
+                  ? "Your card gains are backed up"
+                  : `Signed in locally as ${localUser?.displayName}`}
+              </h2>
+              <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
+                {user
+                  ? "Every card you earn from daily gifts, readings, and weekly Blasphemy unlocks is saved to your Google account and merged across devices."
+                  : "Your collection, journal, and previous card gains are saved privately in this device's local profile. Sign in with Google as well if you want cloud backup across devices."}
+              </p>
+            </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {!authReady ? (
-              <span className="text-xs text-muted-foreground">Checking account...</span>
-            ) : user ? (
-              <>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {user ? (
                 <button
                   type="button"
                   disabled={syncStatus === "syncing"}
                   onClick={() => void refreshCloudData()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.06] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.06] disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`h-3.5 w-3.5 ${
@@ -197,29 +300,271 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
                   />
                   Sync now
                 </button>
+              ) : (
                 <button
                   type="button"
-                  onClick={() => void logOut()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
+                  onClick={() => void signInWithGoogle()}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-primary/40 px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
                 >
-                  <LogOut className="h-3.5 w-3.5" strokeWidth={1.8} />
-                  Sign out
+                  <LogIn className="h-3.5 w-3.5" strokeWidth={1.8} />
+                  Add Google backup
                 </button>
-              </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => void logOut()}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
+              >
+                <LogOut className="h-3.5 w-3.5" strokeWidth={1.8} />
+                {user ? "Sign out" : "Lock / Sign out"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="eyebrow">Offline profile</p>
+                  <h2 className="font-display text-xl text-foreground">
+                    Local account login
+                  </h2>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Local account action"
+                  className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={localMode === "signin"}
+                    onClick={() => {
+                      setLocalMode("signin");
+                      setLocalFormError(null);
+                      clearAuthError();
+                    }}
+                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                      localMode === "signin"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    Sign in
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={localMode === "register"}
+                    onClick={() => {
+                      setLocalMode("register");
+                      setLocalFormError(null);
+                      clearAuthError();
+                    }}
+                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                      localMode === "register"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    Create account
+                  </button>
+                </div>
+              </div>
+
+              {localMode === "signin" && localAccounts.length > 0 ? (
+                <div className="space-y-1.5">
+                  <p className="text-xs text-muted-foreground">
+                    Saved profiles on this device:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {localAccounts.map((account) => (
+                      <button
+                        key={account.id}
+                        type="button"
+                        onClick={() => handlePickSavedAccount(account.displayName)}
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/12 bg-white/[0.03] px-3 py-1.5 text-xs text-foreground transition-colors hover:border-primary/45 hover:bg-primary/10"
+                      >
+                        <Lock className="h-3 w-3 text-primary" strokeWidth={1.8} />
+                        {account.displayName}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              <form onSubmit={(e) => void handleLocalSubmit(e)} className="space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="local-username"
+                      className="block text-xs text-muted-foreground"
+                    >
+                      Username
+                    </label>
+                    <input
+                      id="local-username"
+                      type="text"
+                      autoComplete="username"
+                      required
+                      maxLength={32}
+                      value={localUsername}
+                      onChange={(e) => setLocalUsername(e.target.value)}
+                      placeholder="e.g. Seer"
+                      className="w-full rounded-xl border border-white/10 bg-black/25 px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary/50"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="local-password"
+                      className="block text-xs text-muted-foreground"
+                    >
+                      Password
+                    </label>
+                    <input
+                      ref={passwordInputRef}
+                      id="local-password"
+                      type="password"
+                      autoComplete={
+                        localMode === "register" ? "new-password" : "current-password"
+                      }
+                      required
+                      minLength={localMode === "register" ? 6 : 1}
+                      maxLength={128}
+                      value={localPassword}
+                      onChange={(e) => setLocalPassword(e.target.value)}
+                      placeholder={
+                        localMode === "register" ? "At least 6 characters" : "Enter password"
+                      }
+                      className="w-full rounded-xl border border-white/10 bg-black/25 px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary/50"
+                    />
+                  </div>
+                </div>
+
+                {localMode === "register" ? (
+                  <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="local-password-confirm"
+                        className="block text-xs text-muted-foreground"
+                      >
+                        Confirm password
+                      </label>
+                      <input
+                        id="local-password-confirm"
+                        type="password"
+                        autoComplete="new-password"
+                        required
+                        minLength={6}
+                        maxLength={128}
+                        value={localPasswordConfirm}
+                        onChange={(e) => setLocalPasswordConfirm(e.target.value)}
+                        placeholder="Repeat password"
+                        className="w-full rounded-xl border border-white/10 bg-black/25 px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary/50"
+                      />
+                    </div>
+                    <label className="flex cursor-pointer items-center gap-2.5 pb-2.5 text-xs text-muted-foreground">
+                      <input
+                        type="checkbox"
+                        checked={importCurrentData}
+                        onChange={(e) => setImportCurrentData(e.target.checked)}
+                        className="h-4 w-4 accent-[#c99b52]"
+                      />
+                      Keep current cards &amp; readings
+                    </label>
+                  </div>
+                ) : null}
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="submit"
+                    disabled={localBusy}
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                  >
+                    {localMode === "register" ? (
+                      <UserPlus className="h-3.5 w-3.5" strokeWidth={2} />
+                    ) : (
+                      <Lock className="h-3.5 w-3.5" strokeWidth={2} />
+                    )}
+                    {localBusy
+                      ? "Securing..."
+                      : localMode === "register"
+                      ? "Create local account"
+                      : "Sign in locally"}
+                  </button>
+                  <p className="text-[11px] text-muted-foreground">
+                    Works offline in your browser and Android app. Passwords are salted and hashed on this device.
+                  </p>
+                </div>
+              </form>
+            </div>
+
+            <div className="space-y-3 border-t border-white/[0.08] pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <p className="eyebrow">Cloud backup</p>
+              <h2 className="font-display text-xl text-foreground">
+                Sign in with Google
+              </h2>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Prefer syncing across phones and browsers? Sign in with Google to back up your card gains, rare gilded copies, deck bonds, and weekly Blasphemy progress.
+              </p>
+              <div className="pt-1">
+                {!authReady ? (
+                  <span className="text-xs text-muted-foreground">
+                    Checking account...
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void signInWithGoogle()}
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-primary/40 px-5 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                  >
+                    <LogIn className="h-3.5 w-3.5" strokeWidth={2} />
+                    Sign in with Google
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {localUser && !user ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4 text-xs text-muted-foreground">
+            <span>
+              Local profiles stay on this device. Switching accounts preserves each profile&apos;s cards and journal separately.
+            </span>
+            {confirmDeleteAccount ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleDeleteActiveLocal}
+                  className="whitespace-nowrap rounded-full bg-destructive px-3.5 py-1.5 text-xs font-semibold text-destructive-foreground"
+                >
+                  Confirm removal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteAccount(false)}
+                  className="whitespace-nowrap rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-foreground"
+                >
+                  Cancel
+                </button>
+              </div>
             ) : (
               <button
                 type="button"
-                onClick={() => void signInWithGoogle()}
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                onClick={() => setConfirmDeleteAccount(true)}
+                className="whitespace-nowrap text-xs text-destructive hover:underline"
               >
-                <LogIn className="h-3.5 w-3.5" strokeWidth={2} />
-                Sign in with Google
+                Remove local account
               </button>
             )}
           </div>
-        </div>
-        {authError ? (
-          <p className="text-xs text-accent">{authError}</p>
+        ) : null}
+
+        {localSuccessNotice ? (
+          <p className="text-xs text-primary">{localSuccessNotice}</p>
+        ) : null}
+        {activeError ? (
+          <p className="text-xs text-accent">{activeError}</p>
         ) : null}
       </section>
 
@@ -242,7 +587,7 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-1">
             <p className="eyebrow">
-              {user ? "Saved cloud log" : "Recent local gains"}
+              {user ? "Saved cloud log" : localUser ? "Local profile log" : "Recent local gains"}
             </p>
             <h2 className="font-display text-xl text-foreground">
               Previous card gains
@@ -295,14 +640,13 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
               })}
             </ul>
           )
-        ) : localGains.length === 0 ? (
+        ) : derivedLocalGains.length === 0 ? (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Claim your daily card or complete a reading to begin earning cards. Sign in above to keep a permanent cloud log.
+            Claim your daily card or complete a reading to begin earning cards. Your local profile records every new and repeat card gain here automatically.
           </p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
-            {localGains.map((gain) => {
-              const deck = DECKS.find((d) => d.id === gain.deckId);
+            {derivedLocalGains.map((gain) => {
               const card = deckLookup[gain.deckId]?.find(
                 (c) => c.key === gain.cardKey
               );
@@ -317,8 +661,7 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
                       {gain.cardName}
                     </p>
                     <p className="truncate text-[11px] tabular-nums text-muted-foreground">
-                      {deck?.short || gain.deckId} · ×{gain.count}
-                      {gain.rare ? " · Rare" : ""}
+                      {gain.subtitle}
                     </p>
                     <p className="text-[11px] tabular-nums text-muted-foreground/80">
                       {formatGainDate(gain.date)}
@@ -380,44 +723,44 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
 
       <div className="grid items-stretch gap-5 md:grid-cols-2">
         <form onSubmit={handleSaveName} className="panel flex flex-col justify-between gap-4 p-6">
-        <div className="space-y-1">
-          <p className="eyebrow">Display name</p>
-          <h2 className="font-display text-xl text-foreground">Reader identity</h2>
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <label htmlFor="profile-name" className="sr-only">
-            Display name
-          </label>
-          <input
-            id="profile-name"
-            type="text"
-            value={nameInput}
-            onChange={(e) => setNameInput(e.target.value)}
-            maxLength={40}
-            className="flex-1 rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary/50"
-          />
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            {savedNotice ? (
-              <>
-                <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
-                Saved
-              </>
-            ) : (
-              "Save name"
-            )}
-          </button>
-        </div>
-      </form>
+          <div className="space-y-1">
+            <p className="eyebrow">Display name</p>
+            <h2 className="font-display text-xl text-foreground">Reader identity</h2>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <label htmlFor="profile-name" className="sr-only">
+              Display name
+            </label>
+            <input
+              id="profile-name"
+              type="text"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              maxLength={40}
+              className="flex-1 rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary/50"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              {savedNotice ? (
+                <>
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
+                  Saved
+                </>
+              ) : (
+                "Save name"
+              )}
+            </button>
+          </div>
+        </form>
 
         <section className="panel flex flex-col justify-between gap-4 p-6">
           <div className="space-y-1">
             <p className="eyebrow">Local storage</p>
             <h2 className="font-display text-xl text-foreground">Reset device data</h2>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Clears your saved journal readings, collection progress, deck bonds, streaks, chat history, and custom posts from this browser.
+              Clears your saved journal readings, collection progress, deck bonds, streaks, chat history, local accounts, and custom posts from this browser.
             </p>
           </div>
           {confirmClear ? (
@@ -425,7 +768,7 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
               <button
                 type="button"
                 onClick={handleClearData}
-                className="inline-flex items-center gap-1.5 rounded-full bg-destructive px-4 py-2 text-xs font-semibold text-destructive-foreground"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-destructive px-4 py-2 text-xs font-semibold text-destructive-foreground"
               >
                 <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
                 Confirm reset
@@ -433,7 +776,7 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="rounded-full border border-white/15 px-4 py-2 text-xs text-foreground"
+                className="whitespace-nowrap rounded-full border border-white/15 px-4 py-2 text-xs text-foreground"
               >
                 Cancel
               </button>
@@ -442,7 +785,7 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
             <button
               type="button"
               onClick={() => setConfirmClear(true)}
-              className="inline-flex w-fit items-center gap-1.5 rounded-full border border-destructive/40 px-4 py-2 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10"
+              className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-destructive/40 px-4 py-2 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10"
             >
               <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} />
               Clear all saved data

@@ -27,7 +27,7 @@ const MOBILE_NAV = [
 ];
 
 export function Layout({ currentPath, navigate, children }: LayoutProps) {
-  const { user } = useAuth();
+  const { user, localUser } = useAuth();
   const isActive = (to: string) =>
     to === "/" ? currentPath === "/" : currentPath.startsWith(to);
 
@@ -90,7 +90,11 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
                 />
               ) : null}
               <span>
-                {user ? user.displayName?.split(" ")[0] || "Account" : "Sign in"}
+                {user
+                  ? user.displayName?.split(" ")[0] || "Account"
+                  : localUser
+                  ? localUser.displayName.split(" ")[0] || "Local"
+                  : "Sign in"}
               </span>
             </button>
             <button

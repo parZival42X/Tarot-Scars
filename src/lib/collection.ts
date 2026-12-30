@@ -9,6 +9,7 @@ import type {
   SavedReadingCard,
 } from "../types";
 import { pushProgressSnapshot, recordCardGainToCloud } from "./cloudSync";
+import { appendLocalCardGain } from "./localAuth";
 import { readStorage, useLocalStorage, writeStorage } from "./storage";
 
 const STORAGE_KEY = "collection";
@@ -259,6 +260,14 @@ export function recordBlasphemyDailyReading(
       isNew: true,
       completed: getDeckProgress(next, "blasphemy").complete,
     };
+    const card = getCardsForDeck("blasphemy").find((c) => c.key === key);
+    appendLocalCardGain({
+      deckId: "blasphemy",
+      cardKey: key,
+      cardName: card?.name || key,
+      rare: true,
+      source: "blasphemy",
+    });
     void recordCardGainToCloud(reward, "blasphemy");
     return reward;
   }
@@ -281,6 +290,14 @@ export function claimDailyCard(deckId: DeckId): CardReward | null {
   const { next, reward } = awardCard(state, deckId, chosenKey);
   const updated = { ...next, lastLogin: today };
   saveCollectionState(updated);
+  const dailyCard = getCardsForDeck(deckId).find((c) => c.key === chosenKey);
+  appendLocalCardGain({
+    deckId,
+    cardKey: chosenKey,
+    cardName: dailyCard?.name || chosenKey,
+    rare: reward.rare,
+    source: "daily",
+  });
   void pushProgressSnapshot(updated);
   void recordCardGainToCloud(reward, "daily");
   return reward;
@@ -338,6 +355,16 @@ export function recordReadingReward(
 
   saveCollectionState(state);
   if (cardReward) {
+    const earnedCard = getCardsForDeck(deckId).find(
+      (c) => c.key === cardReward?.key
+    );
+    appendLocalCardGain({
+      deckId,
+      cardKey: cardReward.key,
+      cardName: earnedCard?.name || cardReward.key,
+      rare: cardReward.rare,
+      source: "reading",
+    });
     void recordCardGainToCloud(cardReward, "reading");
   }
 

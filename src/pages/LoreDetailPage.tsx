@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
 import { LoreArtwork } from "../components/LoreArtwork";
 import { DECKS } from "../data/decks";
 import { LORE_ENTRIES } from "../data/lore";
@@ -34,9 +34,26 @@ export function LoreDetailPage({ loreId, navigate }: LoreDetailPageProps) {
           This lore card couldn&apos;t be found.
         </p>
       ) : !unlocked ? (
-        <p className="panel p-6 text-sm text-muted-foreground">
-          Collect this card to unlock its lore.
-        </p>
+        <div className="panel space-y-4 p-8 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] text-muted-foreground">
+            <Lock className="h-5 w-5" strokeWidth={1.6} />
+          </span>
+          <div className="space-y-1">
+            <h1 className="font-display text-2xl text-foreground">
+              Lore locked
+            </h1>
+            <p className="mx-auto max-w-md text-sm text-muted-foreground">
+              Collect this card first to unlock its title, artwork, and full story.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate(`/profile/collection/${entry.deck}`)}
+            className="rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            View deck progress
+          </button>
+        </div>
       ) : (
         <article className="panel animate-rise space-y-6 p-6 sm:p-8">
           <div className="mx-auto w-56">
