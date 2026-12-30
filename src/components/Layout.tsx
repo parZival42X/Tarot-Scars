@@ -158,9 +158,24 @@ export function Layout({ currentPath, navigate, children }: LayoutProps) {
             </a>
           </div>
         </div>
-        <p className="max-w-4xl border-t border-white/[0.05] pt-3 text-[11px] leading-relaxed text-muted-foreground/80">
-          Legal notice: This app is not affiliated with the creators of THE LORD OF THE MYSTERIES franchise and is in no way making profit on this app. It is a fun build concept and is not remaking anyone&apos;s current or past projects. Made strictly with AI and edited from similar services (2025).
-        </p>
+        <div className="max-w-4xl space-y-1.5 border-t border-white/[0.05] pt-3 text-[11px] leading-relaxed text-muted-foreground/80">
+          <p>
+            Legal notice: This app is not affiliated with the creators of THE LORD OF THE MYSTERIES franchise and is in no way making profit on this app. It is a fun build concept and is not remaking anyone&apos;s current or past projects. Made strictly with AI and edited from similar services (2025).
+          </p>
+          <p>
+            Copyright (c) 2026 Steven Thorpe. All rights reserved. Third-party open-source components remain under their respective MIT License terms.{" "}
+            <a
+              href="#/profile"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/profile");
+              }}
+              className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-foreground"
+            >
+              Read full legal notice
+            </a>
+          </p>
+        </div>
       </footer>
 
       <nav

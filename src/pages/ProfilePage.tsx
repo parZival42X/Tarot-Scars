@@ -804,7 +804,7 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
         </section>
       </div>
 
-      <section className="panel space-y-2 p-6">
+      <section className="panel space-y-4 p-6">
         <p className="eyebrow">Legal notice</p>
         <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
           This app is not affiliated with the creators of{" "}
@@ -813,6 +813,51 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
           </strong>{" "}
           franchise and is in no way making profit from this app. It is a fun build concept and is not remaking anyone&apos;s current or past projects. Made strictly with AI and edited from similar services (2025).
         </p>
+
+        <div className="space-y-3 border-t border-white/[0.08] pt-4 text-xs leading-relaxed text-muted-foreground">
+          <p className="font-medium text-foreground">
+            Copyright (c) 2026 Steven Thorpe. All rights reserved.
+          </p>
+          <p>
+            This application (&quot;App&quot;) and all original source code, designs, graphics, text, and other materials created by Steven Thorpe are proprietary and protected by copyright law.
+          </p>
+          <p>
+            No person or entity may copy, reproduce, modify, distribute, publish, sublicense, sell, or create derivative works from the App, in whole or in part, without the prior written permission of Steven Thorpe.
+          </p>
+
+          <div className="space-y-2 pt-2">
+            <p className="font-medium text-foreground">
+              Third-Party Open-Source Software:
+            </p>
+            <p>
+              This App includes third-party software licensed under the MIT License. Those third-party components remain the property of their respective copyright holders and are governed solely by the MIT License terms reproduced below, not by the restrictions above.
+            </p>
+          </div>
+
+          <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl border border-white/[0.08] bg-black/25 p-4 font-sans text-[11px] leading-relaxed text-muted-foreground">
+{`MIT License
+
+Copyright (c) 2026 Tarot Scars Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`}
+          </pre>
+        </div>
       </section>
 
       {showGoogleNotice ? (

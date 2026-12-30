@@ -114,9 +114,39 @@ To install a portable Temurin JDK 21 and Android SDK command-line tools without 
 | --- | --- | --- |
 | <img src="./public/assets/aistudio/terot-scars-splash_63dac714.gif" alt="Tarot Scars animated splash screen" width="200" /> | <img src="./public/assets/aistudio/Screenshot_2026-12-29_101959_c128bc4c.png" alt="Tarot Scars previous preview" width="320" /> | <img src="./public/assets/aistudio/Screenshot_2026-12-29_124418_433c58ff.png" alt="Tarot Scars updated home layout preview" width="320" /> |
 
-- Application code is released under the **MIT License** (see `LICENSE`).
+- Original application code, designs, graphics, and text are proprietary (see **Legal Notice** below); third-party open-source components remain under the **MIT License** (see `LICENSE`).
 - Bundled 1909 Rider-Waite-Smith and historical Tarot de Marseille Major Arcana illustrations are in the public domain.
 
 ## Legal Notice
 
 This app is not affiliated with the creators of **THE LORD OF THE MYSTERIES** franchise and is in no way making profit on this app. It is a fun build concept and is not remaking anyone's current or past projects. Made strictly with AI and edited from similar services (2025).
+
+Copyright (c) 2026 Steven Thorpe. All rights reserved.
+This application ("App") and all original source code, designs, graphics, text, and other materials created by Steven Thorpe are proprietary and protected by copyright law.
+No person or entity may copy, reproduce, modify, distribute, publish, sublicense, sell, or create derivative works from the App, in whole or in part, without the prior written permission of Steven Thorpe.
+Third-Party Open-Source Software:
+This App includes third-party software licensed under the MIT License. Those third-party components remain the property of their respective copyright holders and are governed solely by the MIT License terms reproduced below, not by the restrictions above.
+
+```text
+MIT License
+
+Copyright (c) 2026 Tarot Scars Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
